@@ -27,7 +27,7 @@ test('users can copy the personalization prompt manually when clipboard access f
   ])
 })
 
-test('changing the interface language changes only the prompt introduction', async ({ page, baseURL }) => {
+test('the English prompt links to the guide on the current origin', async ({ page, baseURL }) => {
   const origin = 'https://c2tab.example'
   await page.route(`${origin}/**`, async (route) => {
     const { pathname, search } = new URL(route.request().url())
@@ -47,10 +47,6 @@ test('changing the interface language changes only the prompt introduction', asy
   const setupUrl = `${origin}/agent-integrations/setup.md`
   const setupLine = `Setup: ${setupUrl}`
   expect(copied.split('\n')).toEqual(['Follow the guide to organize bookmarks in the C2Tab tab I share.', setupLine])
-
-  await page.getByRole('combobox', { name: 'Interface language' }).selectOption('zh-CN')
-  await page.getByRole('button', { name: /复制提示词|已复制/ }).click()
-  await expect.poll(() => copied.split('\n')).toEqual(['请按说明整理我共享的 C2Tab 标签页中的书签。', setupLine])
 
   const guide = await page.evaluate(async url => (await fetch(url)).text(), setupUrl)
   expect(guide).toMatch(/^# Organize C2Tab bookmarks/)

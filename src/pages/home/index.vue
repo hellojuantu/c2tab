@@ -33,7 +33,6 @@ const BookmarkEditor = settingsPanel(() => import('./components/BookmarkEditor.v
 const MainSetting = settingsPanel(() => import('./components/MainSetting.vue'))
 const BookmarkToolkit = settingsPanel(() => import('./components/BookmarkToolkit.vue'))
 const settingStore = useSettingStore()
-const { t } = settingStore
 const siteStore = useSiteStore()
 const modalStore = useModalStore()
 const drive = useDriveBackupStore()
@@ -54,7 +53,7 @@ onMounted(async () => {
   if (result === 'connected')
     await drive.connect('callback')
   else
-    message.error(t(...driveProblems[result === 'denied' ? 'auth' : 'network']))
+    message.error(driveProblems[result === 'denied' ? 'auth' : 'network'])
 })
 
 onBeforeRouteUpdate(async (to, from) => {
@@ -63,7 +62,7 @@ onBeforeRouteUpdate(async (to, from) => {
       await siteStore.refreshSavedState()
     }
     catch {
-      message.error(t('无法读取此设备上的书签和设置。', 'Could not read the bookmarks and settings on this device.'))
+      message.error('Could not read the bookmarks and settings on this device.')
       return false
     }
   }
@@ -76,16 +75,16 @@ onBeforeRouteUpdate(async (to, from) => {
     <nav
       v-if="settingStore.isSetting"
       class="settings-nav"
-      :aria-label="t('设置页面', 'Settings pages')"
+      aria-label="Settings pages"
     >
       <RouterLink to="/setting" exact-active-class="settings-current">
-        {{ t('偏好设置', 'Preferences') }}
+        Preferences
       </RouterLink>
       <RouterLink to="/setting/bookmarks" exact-active-class="settings-current" :class="{ 'settings-current': settingStore.isBookmarkImport }">
-        {{ t('编辑书签', 'Edit bookmarks') }}
+        Edit bookmarks
       </RouterLink>
       <RouterLink to="/setting/about" exact-active-class="settings-current">
-        {{ t('关于', 'About') }}
+        About
       </RouterLink>
     </nav>
 
@@ -99,7 +98,7 @@ onBeforeRouteUpdate(async (to, from) => {
         <template #icon>
           <span i-carbon:arrow-left />
         </template>
-        {{ t('返回书签', 'Back to bookmarks') }}
+        Back to bookmarks
       </SettingsContextAction>
       <BookmarkToolkit />
     </div>

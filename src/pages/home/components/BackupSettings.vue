@@ -11,7 +11,6 @@ import { useSiteStore } from '@/stores/site'
 
 const settingStore = useSettingStore()
 const siteStore = useSiteStore()
-const { t } = settingStore
 const importButton = ref<HTMLButtonElement>()
 const fileInput = ref<HTMLInputElement | null>(null)
 const status = ref('')
@@ -27,10 +26,10 @@ async function restore() {
   busy.value = true
   try {
     await siteStore.restoreSavedState(backup.data ?? undefined, backup.settings)
-    status.value = t('已恢复备份。', 'Backup restored.')
+    status.value = 'Backup restored.'
   }
   catch {
-    status.value = t('浏览器未能保存恢复的书签和偏好设置。', 'Your browser could not save the restored bookmarks and preferences.')
+    status.value = 'Your browser could not save the restored bookmarks and preferences.'
   }
   finally {
     busy.value = false
@@ -44,7 +43,7 @@ async function exportFile() {
     json = await siteStore.exportSavedBackup()
   }
   catch {
-    status.value = t('无法读取保存的书签和设置。', 'Your saved bookmarks and preferences could not be read.')
+    status.value = 'Your saved bookmarks and preferences could not be read.'
     return
   }
   const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }))
@@ -68,7 +67,7 @@ async function importFile() {
     pendingBackup.value = readBackup(await file.text())
   }
   catch {
-    status.value = t('无法读取备份，请选择有效的 C2Tab JSON 文件。', 'Choose a valid C2Tab JSON backup.')
+    status.value = 'Choose a valid C2Tab JSON backup.'
   }
   finally {
     busy.value = false
@@ -77,15 +76,15 @@ async function importFile() {
 </script>
 
 <template>
-  <section class="backup" :aria-label="t('同步与备份', 'Sync and backups')">
-    <h2>{{ t('同步与备份', 'Sync and backups') }}</h2>
+  <section class="backup" aria-label="Sync and backups">
+    <h2>Sync and backups</h2>
     <DriveSyncSettings />
-    <PreferenceActionRow :label="t('本地备份文件', 'Local backup file')">
+    <PreferenceActionRow label="Local backup file">
       <button type="button" @click="exportFile">
-        {{ t('导出 JSON', 'Export JSON') }}
+        Export JSON
       </button>
       <button ref="importButton" type="button" :disabled="busy" @click="fileInput?.click()">
-        {{ t('导入 JSON', 'Import JSON') }}
+        Import JSON
       </button>
       <input ref="fileInput" type="file" accept=".json,application/json" hidden @change="importFile">
     </PreferenceActionRow>
@@ -94,21 +93,21 @@ async function importFile() {
     </p>
     <ConfirmationDialog
       :show="pendingBackup !== null"
-      :title="t('恢复备份？', 'Restore backup?')"
-      :confirm-label="t('恢复', 'Restore')"
+      title="Restore backup?"
+      confirm-label="Restore"
       :busy="busy"
       :return-focus-to="importButton"
       @cancel="pendingBackup = null"
       @confirm="restore"
     >
       <p v-if="bookmarkCount === undefined">
-        {{ t('此备份使用默认书签。恢复后，此设备将使用默认书签和备份中的偏好设置。', 'This backup uses the default bookmarks. Restoring it replaces your current bookmarks with the defaults and applies the saved preferences.') }}
+        This backup uses the default bookmarks. Restoring it replaces your current bookmarks with the defaults and applies the saved preferences.
       </p>
       <p v-else>
-        {{ t(`此设备上的书签将替换为备份中的 ${bookmarkCount} 个书签，偏好设置也将从备份恢复。`, `This replaces the bookmarks on this device with the ones in the backup (${bookmarkCount} total) and restores the saved preferences.`) }}
+        {{ `This replaces the bookmarks on this device with the ones in the backup (${bookmarkCount} total) and restores the saved preferences.` }}
       </p>
       <p v-if="settingStore.driveUsed">
-        {{ t(...syncChangeNotice) }}
+        {{ syncChangeNotice }}
       </p>
     </ConfirmationDialog>
   </section>

@@ -7,20 +7,19 @@ import type { BookmarkReview } from '@/domain/bookmark-review'
 import { useSettingStore } from '@/stores/setting'
 import { useSiteStore } from '@/stores/site'
 
-const settings = useSettingStore()
 const sites = useSiteStore()
-const { t, bookmarkLabel } = settings
+const { bookmarkLabel } = useSettingStore()
 const base = computed(() => sites.visibleData)
 const fileInput = ref<HTMLInputElement>()
 const review = shallowRef<BookmarkReview>()
 const source = ref<'import' | 'duplicates'>('import')
 const reviewTitle = computed(() => ({
-  import: t('审阅导入', 'Review import'),
-  duplicates: t('重复书签', 'Duplicate bookmarks'),
+  import: 'Review import',
+  duplicates: 'Duplicate bookmarks',
 })[source.value])
 const emptyMessage = computed(() => ({
-  import: t('没有要导入的新书签或文件夹。', 'No new bookmarks or folders to import.'),
-  duplicates: t('同一文件夹内没有完全相同的书签。', 'No exact duplicates in the same folder.'),
+  import: 'No new bookmarks or folders to import.',
+  duplicates: 'No exact duplicates in the same folder.',
 })[source.value])
 const importButton = ref<HTMLButtonElement>()
 const duplicatesButton = ref<HTMLButtonElement>()
@@ -38,7 +37,7 @@ function reset() {
   status.value = ''
 }
 
-watch([base, () => settings.locale], reset, { flush: 'sync' })
+watch(base, reset, { flush: 'sync' })
 onBeforeUnmount(reset)
 
 function begin(next: typeof source.value) {
@@ -55,7 +54,7 @@ async function importHtml() {
   input.value = ''
   const request = begin('import')
   if (file.size > MAX_BOOKMARK_FILE_BYTES) {
-    status.value = t('请选择不超过 8 MiB 的文件。', 'Choose a file of 8 MiB or less.')
+    status.value = 'Choose a file of 8 MiB or less.'
     return
   }
   pending.value = true
@@ -66,10 +65,10 @@ async function importHtml() {
     const { folders, skipped } = parseBrowserBookmarks(html)
     review.value = previewImport(base.value, folders, bookmarkLabel)
     if (skipped)
-      status.value = t(`已跳过 ${skipped} 个非网页链接。`, `Skipped ${skipped} link${skipped === 1 ? '' : 's'} without a valid HTTP or HTTPS address.`)
+      status.value = `Skipped ${skipped} link${skipped === 1 ? '' : 's'} without a valid HTTP or HTTPS address.`
   }
   catch {
-    status.value = t('无法导入。请使用浏览器导出的 HTML，最多 20,000 个书签、5,000 个文件夹和 48 层目录。', 'Choose a browser bookmark HTML export with up to 20,000 links, 5,000 folders and 48 folder levels.')
+    status.value = 'Choose a browser bookmark HTML export with up to 20,000 links, 5,000 folders and 48 folder levels.'
   }
   finally {
     if (request === generation)
@@ -97,14 +96,14 @@ async function apply() {
   try {
     if (!await sites.saveCustomCatalog(review.value.catalog)) {
       reset()
-      status.value = t('其他标签页已修改书签。请刷新并重新预览。', 'Bookmarks changed in another tab. Reload and preview again.')
+      status.value = 'Bookmarks changed in another tab. Reload and preview again.'
       return
     }
     reset()
-    status.value = t('书签已保存。', 'Bookmarks saved.')
+    status.value = 'Bookmarks saved.'
   }
   catch {
-    status.value = t('浏览器未能保存更改，请检查本机存储空间。', 'Your browser could not save the changes. Check the available storage.')
+    status.value = 'Your browser could not save the changes. Check the available storage.'
   }
   finally {
     pending.value = false
@@ -113,21 +112,21 @@ async function apply() {
 </script>
 
 <template>
-  <section class="tool-panel bookmark-toolkit" :aria-label="t('导入书签', 'Import bookmarks')">
+  <section class="tool-panel bookmark-toolkit" aria-label="Import bookmarks">
     <div v-show="!review" class="landing">
       <header class="tool-header">
-        <h2>{{ t('导入书签', 'Import bookmarks') }}</h2>
+        <h2>Import bookmarks</h2>
       </header>
       <p class="tool-description">
-        {{ bookmarkCount ? t(`已有 ${bookmarkCount} 个书签。`, `${bookmarkCount} bookmark${bookmarkCount === 1 ? '' : 's'}.`) : t('选择浏览器导出的书签 HTML 文件。', 'Import a bookmark HTML file from your browser.') }}
+        {{ bookmarkCount ? `${bookmarkCount} bookmark${bookmarkCount === 1 ? '' : 's'}.` : 'Import a bookmark HTML file from your browser.' }}
       </p>
       <div class="tool-actions">
         <button ref="importButton" class="tool-button primary" type="button" :disabled="pending" @click="fileInput?.click()">
-          <span i-carbon:upload aria-hidden="true" />{{ t('选择 HTML 文件', 'Choose HTML file') }}
+          <span i-carbon:upload aria-hidden="true" />Choose HTML file
         </button>
         <input ref="fileInput" type="file" accept=".htm,.html,text/html" hidden @change="importHtml">
         <button v-if="bookmarkCount" ref="duplicatesButton" class="tool-button" type="button" :disabled="pending" @click="findDuplicates">
-          {{ t('查找重复书签', 'Find duplicates') }}
+          Find duplicates
         </button>
       </div>
     </div>
@@ -144,7 +143,7 @@ async function apply() {
       </BookmarkReviewPanel>
     </template>
     <p v-if="pending || (status && !review)" role="status">
-      {{ pending ? (review ? t('正在保存更改…', 'Saving changes…') : t('正在准备预览…', 'Preparing preview…')) : status }}
+      {{ pending ? (review ? 'Saving changes…' : 'Preparing preview…') : status }}
     </p>
   </section>
 </template>

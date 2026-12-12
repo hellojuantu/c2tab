@@ -261,16 +261,21 @@ test.describe('mobile bookmark editing', () => {
   })
 })
 
-test('changing the interface language keeps the international catalog', async ({ page }) => {
+test('legacy language settings keep the interface and catalog in English', async ({ page }) => {
   await page.goto('/')
   const bookmarks = page.locator('.site-grid a')
   await expect(bookmarks.first()).toBeVisible()
   const internationalUrls = await bookmarks.evaluateAll(links => links.map(link => link.href))
   await page.getByRole('link', { name: 'Settings', exact: true }).click()
   await expect(page.getByLabel('Catalog source', { exact: true })).toHaveCount(0)
-  await page.getByLabel('Interface language', { exact: true }).selectOption('zh-CN')
-  await page.getByRole('link', { name: '返回首页', exact: true }).click()
-  await expect(page.getByRole('link', { name: '设置', exact: true })).toBeVisible()
+  await writeBrowserState(page, { settings: JSON.stringify({ locale: 'zh-CN', theme: 'VastOcean' }) })
+  await page.reload()
+  await expect(page.getByLabel('Theme palette')).toHaveValue('VastOcean')
+  await expect(page.getByLabel('Interface language', { exact: true })).toHaveCount(0)
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+  await page.getByRole('link', { name: 'Back to home', exact: true }).click()
+  await expect(page.getByRole('link', { name: 'Settings', exact: true })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Everyday', exact: true })).toBeVisible()
   expect(await bookmarks.evaluateAll(links => links.map(link => link.href))).toEqual(internationalUrls)
 })
 

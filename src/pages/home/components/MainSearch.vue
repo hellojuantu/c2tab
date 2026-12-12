@@ -19,7 +19,6 @@ const emit = defineEmits<{
 const settings = useSettingStore()
 const sites = useSiteStore()
 const gridIcons = inject(loadedFaviconsKey)
-const { t } = settings
 const searchPanel = ref<HTMLElement>()
 const input = ref<HTMLInputElement>()
 const suggestionList = ref<HTMLUListElement>()
@@ -34,8 +33,8 @@ const platformIcon = computed(() => {
   return host ? bundledFaviconFiles.get(host) : undefined
 })
 const placeholder = computed(() => provider.value === 'google'
-  ? t('用 Google 搜索', 'Search Google')
-  : t(`问 ${platform.value.label}`, `Ask ${platform.value.label}`))
+  ? 'Search Google'
+  : `Ask ${platform.value.label}`)
 const parsed = computed(() => parseLauncherQuery(query.value))
 const autocompleteTerm = computed(() => {
   if (!active.value || composing.value)
@@ -80,7 +79,7 @@ const options = computed<Option[]>(() => {
 
   const search = parsed.value
   if (search.kind === 'bookmarks') {
-    return searchBookmarks(sites.visibleData, search.term, settings.locale).map(({ site, category, group, href }) => {
+    return searchBookmarks(sites.visibleData, search.term).map(({ site, category, group, href }) => {
       const host = siteHost(href)
       const bundled = host ? bundledFaviconFiles.get(host) : undefined
       const loaded = gridIcons?.get(site)
@@ -95,8 +94,8 @@ const options = computed<Option[]>(() => {
   }
   if (search.kind === 'actions') {
     return search.names.map(name => name === 'add'
-      ? { kind: 'addBookmark', label: '/add', detail: t('添加书签', 'Add a bookmark'), url: search.argument }
-      : { kind: 'openSettings', label: '/settings', detail: t('打开偏好设置', 'Open preferences') })
+      ? { kind: 'addBookmark', label: '/add', detail: 'Add a bookmark', url: search.argument }
+      : { kind: 'openSettings', label: '/settings', detail: 'Open preferences' })
   }
   return autocompleteTerm.value
     ? googleSuggestions.value.map(label => ({ kind: 'query', label }))
@@ -124,23 +123,23 @@ const submitLabel = computed(() => {
   const search = parsed.value
   const option = selected.value
   if (option?.kind === 'bookmark')
-    return t(`打开 ${option.label}`, `Open ${option.label}`)
+    return `Open ${option.label}`
   if (option)
     return option.label
   if (search.kind === 'actions' && options.value.length === 1)
     return options.value[0].label
   if (search.kind !== 'text')
-    return t('搜索', 'Search')
-  return search.term ? placeholder.value : t(`打开 ${platform.value.label}`, `Open ${platform.value.label}`)
+    return 'Search'
+  return search.term ? placeholder.value : `Open ${platform.value.label}`
 })
 const hint = computed(() => {
   if (!active.value || composing.value || options.value.length)
     return ''
   const search = parsed.value
   if (search.kind === 'bookmarks')
-    return t('没有找到匹配的书签。', 'No matching bookmarks.')
+    return 'No matching bookmarks.'
   if (search.kind === 'unknownAction')
-    return t('没有这个操作。输入 / 查看操作。', 'Unknown action. Type / to see actions.')
+    return 'Unknown action. Type / to see actions.'
   return ''
 })
 
@@ -254,7 +253,7 @@ useEventListener('keydown', (event: KeyboardEvent) => {
 <template>
   <div class="search-wrap">
     <div ref="searchPanel" class="web-search" role="search" @focusout="(event) => { if (!$el.contains(event.relatedTarget)) dismiss() }">
-      <AppSelect v-model="provider" :label="t('目标平台', 'Destination')" :options="providerOptions" @focus="dismiss" @change="input?.focus()">
+      <AppSelect v-model="provider" label="Destination" :options="providerOptions" @focus="dismiss" @change="input?.focus()">
         <template #display>
           <img v-if="platformIcon" :key="platformIcon" class="provider-icon" :src="platformIcon" alt="" width="28" height="28">
         </template>
@@ -269,13 +268,13 @@ useEventListener('keydown', (event: KeyboardEvent) => {
         @keydown.ctrl.n.exact="navigate($event, 1)" @keydown.ctrl.p.exact="navigate($event, -1)"
         @keydown.esc="dismiss"
       >
-      <button v-if="query" type="button" class="search-action clear-query" :aria-label="t('清空搜索', 'Clear search')" @click="query = ''; input?.focus()">
+      <button v-if="query" type="button" class="search-action clear-query" aria-label="Clear search" @click="query = ''; input?.focus()">
         <span i-carbon:close aria-hidden="true" />
       </button>
       <button type="button" class="search-action" :aria-label="submitLabel" @click="submit">
         <span i-carbon:search aria-hidden="true" />
       </button>
-      <ul v-show="options.length" id="web-suggestions" ref="suggestionList" class="suggestions" :class="{ 'launcher-menu': options[0] && options[0].kind !== 'query' }" role="listbox" :aria-label="parsed.kind === 'bookmarks' ? t('打开书签', 'Open a bookmark') : t('搜索建议', 'Search suggestions')">
+      <ul v-show="options.length" id="web-suggestions" ref="suggestionList" class="suggestions" :class="{ 'launcher-menu': options[0] && options[0].kind !== 'query' }" role="listbox" :aria-label="parsed.kind === 'bookmarks' ? 'Open a bookmark' : 'Search suggestions'">
         <li
           v-for="(item, i) in options" :id="`web-option-${i}`" :key="i" role="option" :aria-selected="i === selectedIndex"
           :class="{ 'keyboard-selected': i === keyboardIndex }"
@@ -290,7 +289,7 @@ useEventListener('keydown', (event: KeyboardEvent) => {
           </span>
           <span class="option-name">{{ item.label }}</span>
           <small v-if="item.kind !== 'query'">{{ item.detail }}</small>
-          <span v-if="item.kind === 'bookmark'" class="option-open" aria-hidden="true">{{ t('打开', 'Open') }}</span>
+          <span v-if="item.kind === 'bookmark'" class="option-open" aria-hidden="true">Open</span>
         </li>
       </ul>
       <div v-if="hint" class="suggestions launcher-status" role="status">

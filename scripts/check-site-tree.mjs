@@ -7,28 +7,28 @@ import { addCategory, addGroup, addSite, deleteSite, readSiteTree, updateSite } 
 function sample() {
   return [{
     id: 1,
-    name: '日常',
+    name: 'Everyday',
     groupList: [
-      { id: 10, name: '社交', siteList: [{ id: 100, name: '微博', url: 'https://weibo.com/' }] },
-      { id: 11, name: '资讯', siteList: [{ id: 110, name: '腾讯网', url: 'https://www.qq.com/' }] },
+      { id: 10, name: 'Social', siteList: [{ id: 100, name: 'Weibo', url: 'https://weibo.com/' }] },
+      { id: 11, name: 'News', siteList: [{ id: 110, name: 'Tencent News', url: 'https://www.qq.com/' }] },
     ],
   }]
 }
 
 const added = sample()
-addSite(added, 0, 1, { id: 111, name: '新浪', url: 'sina.com.cn', favicon: '' })
+addSite(added, 0, 1, { id: 111, name: 'Sina', url: 'sina.com.cn', favicon: '' })
 assert.equal(added[0].groupList[1].siteList.length, 2)
 assert.equal(added[0].groupList[1].siteList[1].url, 'https://sina.com.cn')
 assert.equal(added[0].groupList[0].siteList.length, 1)
 
 const edited = sample()
-updateSite(edited, 0, 0, 0, { id: 100, name: '微博', url: 'https://weibo.com/', bgColor: '#111111' })
-updateSite(edited, 0, 1, 0, { id: 110, name: '腾讯', url: 'https://www.qq.com/' })
-updateSite(edited, 0, 0, 0, { name: '微博热搜' })
+updateSite(edited, 0, 0, 0, { id: 100, name: 'Weibo', url: 'https://weibo.com/', bgColor: '#111111' })
+updateSite(edited, 0, 1, 0, { id: 110, name: 'Tencent', url: 'https://www.qq.com/' })
+updateSite(edited, 0, 0, 0, { name: 'Weibo trending' })
 assert.equal(edited[0].groupList[0].siteList[0].bgColor, '#111111')
-assert.equal(edited[0].groupList[0].siteList[0].name, '微博热搜')
+assert.equal(edited[0].groupList[0].siteList[0].name, 'Weibo trending')
 assert.equal(edited[0].groupList[0].siteList[0].url, 'https://weibo.com/')
-assert.equal(edited[0].groupList[1].siteList[0].name, '腾讯')
+assert.equal(edited[0].groupList[1].siteList[0].name, 'Tencent')
 
 const validAddresses = sample()
 assert.equal(addSite(validAddresses, 0, 1, { name: 'Lab', url: 'localhost:3000/demo', favicon: 'icons/lab.png' }), undefined)
@@ -47,17 +47,17 @@ assert.equal(updateSite(rejected, 0, 0, 0, { url: 'example.com', favicon: 'https
 assert.deepEqual(rejected, sample())
 
 const created = sample()
-addSite(created, 0, 0, { name: '豆瓣', url: 'douban.com', favicon: '' })
+addSite(created, 0, 0, { name: 'Douban', url: 'douban.com', favicon: '' })
 assert.equal(typeof created[0].groupList[0].siteList[1].id, 'number')
-addSite(created, 0, 0, { id: 42, name: '贴吧', url: 'tieba.baidu.com', favicon: '' })
+addSite(created, 0, 0, { id: 42, name: 'Tieba', url: 'tieba.baidu.com', favicon: '' })
 assert.equal(created[0].groupList[0].siteList[2].id, 42)
-addGroup(created, 0, { name: '工具', siteList: [] })
+addGroup(created, 0, { name: 'Tools', siteList: [] })
 assert.equal(typeof created[0].groupList[2].id, 'number')
-addGroup(created, 0, { id: 77, name: '云', siteList: [] })
+addGroup(created, 0, { id: 77, name: 'Cloud', siteList: [] })
 assert.equal(created[0].groupList[3].id, 77)
-addCategory(created, { name: '设计', groupList: [] })
+addCategory(created, { name: 'Design', groupList: [] })
 assert.equal(typeof created[1].id, 'number')
-addCategory(created, { id: 9, name: '生活', groupList: [] })
+addCategory(created, { id: 9, name: 'Life', groupList: [] })
 assert.equal(created[2].id, 9)
 
 const devices = [sample(), sample()]

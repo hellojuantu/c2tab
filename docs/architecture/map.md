@@ -16,7 +16,7 @@ Cloudflare Pages serves the Vue app and the static legal pages. The browser stor
 
 Preferences save each selection as a field update. The bookmark editor commits confirmed edits and finished drag operations. The **Restore defaults** action confirms before restoring the built-in bookmarks and default preferences.
 
-The four legal pages have their own HTML entries in Vite. The English privacy and terms pages use `public/legal-legacy.js` to route existing `#zh` links to the Chinese translations. The browser legal-page tests exercise those links.
+Vite builds the privacy policy and terms of service in English. The old `/zh/` entries redirect to these pages. Links ending in `#zh` or `#en` open the same English content.
 
 ```mermaid
 flowchart TD
@@ -46,7 +46,7 @@ Frontend paths in the table start at `src/`. The Pages Function and UnoCSS confi
 | --- | --- |
 | `pages/home/index.vue` and `pages/home/components/` | Render launcher, catalog, settings, and review panels. The editor supplies the drag renderer, while `CatalogList.vue` owns render keys for both the editor and homepage. |
 | `stores/site.ts` | Selects the visible catalog, tracks the current category and editor draft, and sends edits to saved state. |
-| `stores/setting.ts` | Resolves locale, appearance choices, settings routes, and drag state from the browser and saved preferences. |
+| `stores/setting.ts` | Resolves appearance choices, settings routes, and drag state from the browser and saved preferences. |
 | `stores/modal.ts` | Tracks the current edit target, form, validation state, and save operation. |
 | `stores/saved-state.ts` | Owns the committed snapshot, checks catalog revisions, and applies changes to the latest record. |
 | `stores/browser-state.ts` | Reads and writes the IndexedDB record and owns transaction boundaries. |
@@ -60,7 +60,7 @@ Frontend paths in the table start at `src/`. The Pages Function and UnoCSS confi
 | `pages/home/bookmark-import.ts` and `domain/bookmark-review.ts` | Parse browser bookmark HTML and prepare import and duplicate-removal previews. |
 | `composables/useBookmarkTools.ts` and `domain/bookmark-tools.ts` | Register browser bookmark tools, validate requests, and apply revision-checked catalog operations. |
 | `utils/favicon.ts` and `utils/bundled-favicons.js` | Resolve bookmark icon candidates, map bundled assets to hosts, and choose initial colors when image loading fails. |
-| `components/AppProvider/`, `styles/`, and `uno.config.ts` | Apply locale and theme variables, define shared layout and controls, and configure UnoCSS utilities. |
+| `components/AppProvider/`, `styles/`, and `uno.config.ts` | Apply theme variables, define shared layout and controls, and configure UnoCSS utilities. |
 
 `scripts/check-imports.mjs` checks layer boundaries and cycles by reading TypeScript and Vue imports, including imports relative to the Vite project root. Types only depend on types. Domain and utility modules stay independent of the browser framework. Pages Functions can import their own modules and shared domain or types. Production modules cannot import Node built-ins. The checker also enforces ownership of the preset catalog, dropdown controls, stored JSON decoding, and settings route decisions.
 

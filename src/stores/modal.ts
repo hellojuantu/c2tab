@@ -14,14 +14,14 @@ interface ModalSession {
 }
 
 const ACTION_LABEL = {
-  add: ['添加', 'Add'],
-  update: ['编辑', 'Edit'],
+  add: 'Add',
+  update: 'Edit',
 } as const
 
 const TARGET_LABEL = {
-  cate: ['分类', 'category'],
-  group: ['分组', 'group'],
-  site: ['书签', 'bookmark'],
+  cate: 'category',
+  group: 'group',
+  site: 'bookmark',
 } as const
 
 export const useModalStore = defineStore('modal', () => {
@@ -36,9 +36,9 @@ export const useModalStore = defineStore('modal', () => {
   const target = ref<ActionTarget>('site')
   const settingStore = useSettingStore()
   const title = computed(() => {
-    const [zhAction, enAction] = ACTION_LABEL[action.value === 'quick-add' ? 'add' : action.value]
-    const [zhTarget, enTarget] = TARGET_LABEL[target.value]
-    return settingStore.t(zhAction + zhTarget, `${enAction} ${enTarget}`)
+    const verb = ACTION_LABEL[action.value === 'quick-add' ? 'add' : action.value]
+    const noun = TARGET_LABEL[target.value]
+    return `${verb} ${noun}`
   })
 
   const siteStore = useSiteStore()

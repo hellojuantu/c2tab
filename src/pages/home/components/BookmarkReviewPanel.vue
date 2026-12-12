@@ -1,18 +1,16 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import type { ReviewRow } from '@/domain/bookmark-review'
-import { useSettingStore } from '@/stores/setting'
 
 const props = defineProps<{ changes: ReviewRow[]; emptyMessage: string; saving: boolean }>()
 defineEmits<{ (event: 'apply' | 'cancel'): void }>()
 
-const { t } = useSettingStore()
 type Kind = ReviewRow['kind']
 const groups = computed(() => {
   const byKind: Record<Kind, { label: string; icon: string; rows: ReviewRow[] }> = {
-    duplicate: { label: t('移除重复书签', 'Remove duplicate copies'), icon: 'i-carbon-copy', rows: [] },
-    folder: { label: t('新建文件夹', 'Create folders'), icon: 'i-carbon-folder', rows: [] },
-    add: { label: t('添加书签', 'Add bookmarks'), icon: 'i-carbon-bookmark', rows: [] },
+    duplicate: { label: 'Remove duplicate copies', icon: 'i-carbon-copy', rows: [] },
+    folder: { label: 'Create folders', icon: 'i-carbon-folder', rows: [] },
+    add: { label: 'Add bookmarks', icon: 'i-carbon-bookmark', rows: [] },
   }
   for (const row of props.changes)
     byKind[row.kind].rows.push(row)
@@ -26,10 +24,6 @@ watch(() => props.changes, () => {
   page.value = 0
 }, { immediate: true })
 
-function detail(row: ReviewRow) {
-  return t(`位于 ${row.detail}`, `In ${row.detail}`)
-}
-
 function toggle(kind: Kind) {
   expanded.value = expanded.value === kind ? undefined : kind
   page.value = 0
@@ -39,7 +33,7 @@ function toggle(kind: Kind) {
 <template>
   <div class="review-panel">
     <p v-if="changes.length" class="summary">
-      {{ t(`自定义书签有 ${changes.length} 项待确认的更改。`, `${changes.length} proposed change${changes.length === 1 ? '' : 's'} to your custom bookmarks.`) }}
+      {{ `${changes.length} proposed change${changes.length === 1 ? '' : 's'} to your custom bookmarks.` }}
     </p>
     <p v-else class="summary">
       {{ emptyMessage }}
@@ -64,7 +58,7 @@ function toggle(kind: Kind) {
                 <details v-if="row.url" :key="page">
                   <summary class="row">
                     <span class="row-name">{{ row.title }}</span>
-                    <span class="row-detail">{{ detail(row) }}</span>
+                    <span class="row-detail">In {{ row.detail }}</span>
                     <span class="url-chevron" i-carbon:chevron-down aria-hidden="true" />
                   </summary>
                   <p class="url">
@@ -73,16 +67,16 @@ function toggle(kind: Kind) {
                 </details>
                 <div v-else class="row">
                   <span class="row-name">{{ row.title }}</span>
-                  <span class="row-detail">{{ detail(row) }}</span>
+                  <span class="row-detail">In {{ row.detail }}</span>
                 </div>
               </li>
             </ul>
             <div v-if="group.rows.length > pageSize" class="pages">
               <small aria-live="polite">{{ page * pageSize + 1 }}–{{ Math.min((page + 1) * pageSize, group.rows.length) }} / {{ group.rows.length }}</small>
-              <button type="button" :disabled="!page" :aria-label="t('上一页', 'Previous page')" @click="page--">
+              <button type="button" :disabled="!page" aria-label="Previous page" @click="page--">
                 <span i-carbon:chevron-left aria-hidden="true" />
               </button>
-              <button type="button" :disabled="(page + 1) * pageSize >= group.rows.length" :aria-label="t('下一页', 'Next page')" @click="page++">
+              <button type="button" :disabled="(page + 1) * pageSize >= group.rows.length" aria-label="Next page" @click="page++">
                 <span i-carbon:chevron-right aria-hidden="true" />
               </button>
             </div>
@@ -93,10 +87,10 @@ function toggle(kind: Kind) {
     <slot />
     <div class="tool-footer">
       <button type="button" class="tool-button quiet" :disabled="saving" @click="$emit('cancel')">
-        {{ changes.length ? t('取消', 'Cancel') : t('完成', 'Done') }}
+        {{ changes.length ? 'Cancel' : 'Done' }}
       </button>
       <button v-if="changes.length" type="button" class="tool-button primary" :disabled="saving" @click="$emit('apply')">
-        {{ t('应用更改', 'Apply changes') }}
+        Apply changes
       </button>
     </div>
   </div>

@@ -1,15 +1,10 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref } from 'vue'
+import { onBeforeUnmount, ref } from 'vue'
 import PreferenceActionRow from './PreferenceActionRow.vue'
-import { useSettingStore } from '@/stores/setting'
 
-const { t } = useSettingStore()
-const organizeLabel = computed(() => t('整理书签', 'Organize bookmarks'))
+const organizeLabel = 'Organize bookmarks'
 const setupUrl = new URL('/agent-integrations/setup.md', location.origin).href
-const prompt = computed(() => {
-  const intro = t('请按说明整理我共享的 C2Tab 标签页中的书签。', 'Follow the guide to organize bookmarks in the C2Tab tab I share.')
-  return `${intro}\nSetup: ${setupUrl}`
-})
+const prompt = `Follow the guide to organize bookmarks in the C2Tab tab I share.\nSetup: ${setupUrl}`
 const copyState = ref<'idle' | 'copied' | 'failed'>('idle')
 
 let resetFeedback: ReturnType<typeof setTimeout>
@@ -18,7 +13,7 @@ onBeforeUnmount(() => clearTimeout(resetFeedback))
 async function copyPrompt() {
   clearTimeout(resetFeedback)
   try {
-    await navigator.clipboard.writeText(prompt.value)
+    await navigator.clipboard.writeText(prompt)
     copyState.value = 'copied'
     resetFeedback = setTimeout(() => {
       copyState.value = 'idle'
@@ -34,11 +29,11 @@ async function copyPrompt() {
   <section :aria-label="organizeLabel">
     <PreferenceActionRow :label="organizeLabel">
       <button type="button" aria-live="polite" @click="copyPrompt">
-        {{ copyState === 'copied' ? t('已复制', 'Copied') : t('复制提示词', 'Copy prompt') }}
+        {{ copyState === 'copied' ? 'Copied' : 'Copy prompt' }}
       </button>
     </PreferenceActionRow>
     <label v-if="copyState === 'failed'" class="tool-field">
-      {{ t('请手动复制提示词', 'Copy the prompt manually') }}
+      Copy the prompt manually
       <textarea readonly rows="3" :value="prompt" @focus="($event.target as HTMLTextAreaElement).select()" />
     </label>
   </section>

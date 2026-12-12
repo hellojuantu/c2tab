@@ -8,7 +8,7 @@ import { useSiteStore } from '@/stores/site'
 const modalStore = useModalStore()
 const siteStore = useSiteStore()
 const settingStore = useSettingStore()
-const { t, bookmarkLabel } = settingStore
+const { bookmarkLabel } = settingStore
 
 function handleCateClick(cateIndex: number) {
   if (settingStore.isEditingBookmarks && siteStore.cateIndex === cateIndex)
@@ -24,7 +24,7 @@ function handleDragEnd(event: { newIndex?: number }) {
 </script>
 
 <template>
-  <nav :aria-label="t('书签分类', 'Bookmark categories')">
+  <nav aria-label="Bookmark categories">
     <CatalogList
       class="category-list"
       :list="siteStore.data"
@@ -52,7 +52,7 @@ function handleDragEnd(event: { newIndex?: number }) {
         </button>
       </template>
     </CatalogList>
-    <button v-if="settingStore.isEditingBookmarks" class="add-chip" type="button" :aria-label="t('添加分类', 'Add category')" @click="modalStore.showModal('add', 'cate')">
+    <button v-if="settingStore.isEditingBookmarks" class="add-chip" type="button" aria-label="Add category" @click="modalStore.showModal('add', 'cate')">
       +
     </button>
   </nav>

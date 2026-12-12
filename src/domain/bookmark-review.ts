@@ -20,15 +20,16 @@ export interface BookmarkFolder {
 
 type Label = (item: { name: string; enName?: string }) => string
 
-const importedCategory = { name: '导入的书签', enName: 'Imported bookmarks' }
-const unfiledGroup = { name: '未归档', enName: 'Unfiled' }
+const importedCategory = { name: 'Imported bookmarks', enName: 'Imported bookmarks' }
+const unfiledGroup = { name: 'Unfiled', enName: 'Unfiled' }
 
 function importKey(site: Pick<Site, 'name' | 'url' | 'tags'>) {
   return JSON.stringify([site.name, site.url, [...site.tags ?? []].sort()])
 }
 
 function importFolderKey(group: Pick<Group, 'name' | 'enName'>) {
-  return JSON.stringify([group.name, group.enName])
+  const name = (group.enName === unfiledGroup.enName && group.name === '未归档') ? unfiledGroup.name : group.name
+  return JSON.stringify([name, group.enName])
 }
 
 function folderContentsKey(name: string, sites: BookmarkFolder['sites']) {
@@ -54,7 +55,7 @@ export function previewImport(base: Category[], folders: BookmarkFolder[], label
   const catalog = copySiteTree(base)
   const allocate = createSiteIdAllocator(catalog)
   const changes: ReviewRow[] = []
-  const category = catalog.find(item => item.name === importedCategory.name && item.enName === importedCategory.enName)
+  const category = catalog.find(item => item.enName === importedCategory.enName && (item.name === importedCategory.name || item.name === '导入的书签'))
     ?? { ...importedCategory, id: allocate(builtInDestinationIds.importedBookmarks), groupList: [] }
   if (!catalog.includes(category))
     catalog.push(category)
@@ -66,7 +67,6 @@ export function previewImport(base: Category[], folders: BookmarkFolder[], label
     indexImportGroup(available, key, group)
     indexImportGroup(byContents, folderContentsKey(key, group.siteList), group)
   }
-  // Reserve exact matches before matching the remaining folders in order.
   const pending = folders.map((folder) => {
     const folderName: Pick<Group, 'name' | 'enName'> = folder.path.length ? { name: folder.path.join(' › ') } : unfiledGroup
     const key = importFolderKey(folderName)

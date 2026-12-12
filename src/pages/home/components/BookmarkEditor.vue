@@ -12,7 +12,6 @@ import { useSettingStore } from '@/stores/setting'
 import { useSiteStore } from '@/stores/site'
 
 const settings = useSettingStore()
-const { t } = settings
 const siteStore = useSiteStore()
 const message = useMessage()
 let pending: Promise<void> | undefined
@@ -39,10 +38,10 @@ provide(editableListKey, (props, slots) => h(Draggable, mergeProps(dragOptions.v
 async function persist() {
   try {
     if (!await siteStore.saveEdits())
-      message.warning(t('书签已更新。请刷新后再编辑。', 'Bookmarks changed. Reload before editing again.'))
+      message.warning('Bookmarks changed. Reload before editing again.')
   }
   catch {
-    message.error(t('无法在此浏览器中保存书签。', 'This browser could not save your bookmarks.'))
+    message.error('This browser could not save your bookmarks.')
   }
 }
 
@@ -71,7 +70,7 @@ onBeforeRouteUpdate(() => saveChanges())
         <template #icon>
           <span i-carbon:upload />
         </template>
-        {{ t('导入与整理', 'Import & organize') }}
+        Import & organize
       </SettingsContextAction>
     </SettingsActions>
   </div>

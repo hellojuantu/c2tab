@@ -8,18 +8,17 @@ import { useDriveBackupStore } from '@/stores/drive-backup'
 import { driveConfigured } from '@/utils/google-drive'
 
 const settings = useSettingStore()
-const { t } = settings
 const drive = useDriveBackupStore()
 
 const confirmingDisconnect = ref(false)
 const disconnecting = ref(false)
 const busyLabel = computed(() => {
   if (disconnecting.value)
-    return t('正在断开…', 'Disconnecting…')
+    return 'Disconnecting…'
   if (drive.phase === 'connecting')
-    return settings.driveUsed ? t('正在检查…', 'Checking…') : t('正在连接…', 'Connecting…')
+    return settings.driveUsed ? 'Checking…' : 'Connecting…'
   if (drive.phase === 'saving')
-    return t('正在同步…', 'Syncing…')
+    return 'Syncing…'
   return undefined
 })
 
@@ -44,35 +43,35 @@ async function disconnect() {
 
 const syncStatus = computed(() => {
   if (drive.problem)
-    return t(...driveProblems[drive.problem])
+    return driveProblems[drive.problem]
   if (drive.phase !== 'connected')
     return undefined
   if (drive.lastSaved)
-    return `${t(...lastCloudUpdateLabel)} · ${drive.lastSaved.toLocaleString(settings.locale, { dateStyle: 'short', timeStyle: 'short' })}`
-  return t('已与 Google Drive 同步。', 'Up to date')
+    return `${lastCloudUpdateLabel} · ${drive.lastSaved.toLocaleString('en', { dateStyle: 'short', timeStyle: 'short' })}`
+  return 'Up to date'
 })
 </script>
 
 <template>
-  <PreferenceActionRow :label="t('Google Drive 同步', 'Google Drive sync')" aria-live="polite">
+  <PreferenceActionRow label="Google Drive sync" aria-live="polite">
     <button v-if="settings.driveUsed" type="button" :disabled="!!busyLabel" :title="syncStatus" @click="confirmDisconnect">
-      {{ busyLabel ?? t('断开', 'Disconnect') }}
+      {{ busyLabel ?? 'Disconnect' }}
     </button>
-    <button v-else-if="!driveConfigured" type="button" disabled :title="t(...driveProblems.config)">
-      {{ t('未配置', 'Unavailable') }}
+    <button v-else-if="!driveConfigured" type="button" disabled :title="driveProblems.config">
+      Unavailable
     </button>
     <button v-else type="button" :disabled="!!busyLabel" :title="syncStatus" @click="drive.connect()">
-      {{ busyLabel ?? t('连接', 'Connect') }}
+      {{ busyLabel ?? 'Connect' }}
     </button>
   </PreferenceActionRow>
   <ConfirmationDialog
     :show="confirmingDisconnect"
-    :title="t('断开 Google Drive 同步？', 'Disconnect Google Drive sync?')"
-    :confirm-label="t('断开', 'Disconnect')"
+    title="Disconnect Google Drive sync?"
+    confirm-label="Disconnect"
     :busy="disconnecting"
     @cancel="confirmingDisconnect = false"
     @confirm="disconnect"
   >
-    <p>{{ t('此浏览器将停止同步。本机书签和云端文件都会保留。', 'This browser will stop syncing. Your local bookmarks and the file in Drive will be kept.') }}</p>
+    <p>This browser will stop syncing. Your local bookmarks and the file in Drive will be kept.</p>
   </ConfirmationDialog>
 </template>

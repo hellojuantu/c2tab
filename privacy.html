@@ -6,17 +6,10 @@
   <title>Privacy Policy · C2Tab</title>
   <link rel="icon" href="/svg/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/src/styles/legal.css">
-  <link vite-ignore rel="alternate" hreflang="en" href="/privacy.html">
-  <link vite-ignore rel="alternate" hreflang="zh-CN" href="/zh/privacy.html">
-  <script src="/legal-legacy.js" defer></script>
 </head>
 <body class="page-frame page-content">
   <header class="page-header">
     <a class="brand-link" href="/" aria-label="C2Tab home"><img src="/svg/logo.svg" width="32" height="22" alt=""></a>
-    <nav aria-label="Language">
-      <span lang="en" aria-current="page">English</span>
-      <a lang="zh-CN" hreflang="zh-CN" href="/zh/privacy.html">简体中文</a>
-    </nav>
   </header>
   <main>
     <article>
@@ -24,7 +17,7 @@
       <small>Effective · 29 November 2026</small>
       <p>C2Tab is an open-source start page. You can organize bookmarks without a C2Tab account. Your browser keeps your custom bookmarks and preferences on this device. The features you choose determine what leaves it.</p>
       <h2>Bookmarks on this device</h2>
-      <p>C2Tab stores bookmark names, URLs, groups, tags, icon settings and preferences such as language and search provider in your browser’s IndexedDB. It reads a bookmark file when you choose one to import. Clearing site data for c2tab.com removes the browser copy. Export a JSON backup first if you want to keep it.</p>
+      <p>C2Tab stores bookmark names, URLs, groups, tags, icon settings and preferences such as theme and search provider in your browser’s IndexedDB. It reads a bookmark file when you choose one to import. Clearing site data for c2tab.com removes the browser copy. Export a JSON backup first if you want to keep it.</p>
       <h2>Optional Google Drive sync</h2>
       <p>When you choose Connect beside Google Drive sync, C2Tab uses existing authorization if available. If you need to authorize it, Google asks you to allow access to C2Tab’s own app data folder (<code>drive.appdata</code>). Your browser reads and writes a JSON file in that folder to sync your custom bookmarks and preferences across your connected devices. The sync file includes a random write marker for each browser profile that has uploaded changes, so C2Tab can recognize a completed upload after an interrupted connection. The permission is limited to C2Tab’s app data.</p>
       <p>On deployments with automatic reconnection, the C2Tab authorization service exchanges your authorization code with Google for an access token and a renewal credential. Your browser stores the renewal credential in an encrypted, HTTP-only cookie. Each cookie is valid for up to 180 days. When you use C2Tab, the service reads the cookie as needed to renew access. Your browser keeps the short-lived access token in page memory. Bookmarks and preferences travel directly between your browser and Google Drive. Browser-only deployments require you to reconnect after reopening the page.</p>

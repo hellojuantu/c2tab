@@ -3,7 +3,7 @@ import { writeBrowserState } from './support/browser-state.mjs'
 
 test.use({ locale: 'en-US', timezoneId: 'Asia/Shanghai' })
 
-test('the daily bookmark and image rotate at local midnight with a custom catalog in either language', async ({ page }) => {
+test('the daily bookmark and image rotate at local midnight with a custom catalog and a legacy locale', async ({ page }) => {
   await page.clock.install({ time: new Date('2026-11-27T15:59:00Z') })
   const custom = [{
     id: 1,
@@ -17,6 +17,7 @@ test('the daily bookmark and image rotate at local midnight with a custom catalo
   await page.goto('/')
   await writeBrowserState(page, {
     catalog: JSON.stringify(custom),
+    settings: JSON.stringify({ locale: 'zh-CN' }),
   })
   await page.reload()
   const banner = page.getByRole('link', { name: /Daily bookmark/ })
@@ -30,15 +31,14 @@ test('the daily bookmark and image rotate at local midnight with a custom catalo
   await expect(banner.locator('img')).toHaveAttribute('src', '/img/daily-lake.jpg')
 
   await page.getByRole('link', { name: 'Settings', exact: true }).click()
-  await page.getByLabel('Interface language', { exact: true }).selectOption('zh-CN')
-  await page.getByRole('link', { name: '返回首页', exact: true }).click()
-  const translatedBanner = page.getByRole('link', { name: '今日书签 Bandcamp' })
-  await expect(translatedBanner).toHaveAttribute('href', 'https://bandcamp.com/')
-  await expect(translatedBanner.locator('img')).toHaveAttribute('src', '/img/daily-lake.jpg')
+  await page.getByRole('link', { name: 'Back to home', exact: true }).click()
+  const updatedBanner = page.getByRole('link', { name: 'Daily bookmark Bandcamp' })
+  await expect(updatedBanner).toHaveAttribute('href', 'https://bandcamp.com/')
+  await expect(updatedBanner.locator('img')).toHaveAttribute('src', '/img/daily-lake.jpg')
   await expect(page.getByRole('link', { name: '我的收藏', exact: true })).toBeVisible()
 
   await page.reload()
-  await expect(translatedBanner.locator('img')).toHaveAttribute('src', '/img/daily-lake.jpg')
+  await expect(updatedBanner.locator('img')).toHaveAttribute('src', '/img/daily-lake.jpg')
   await page.clock.fastForward(86_400_000)
   const nextImage = page.locator('.daily-bookmark img')
   await expect(nextImage).toHaveAttribute('src', '/img/daily-dunes.jpg')

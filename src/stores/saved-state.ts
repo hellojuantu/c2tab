@@ -59,15 +59,15 @@ export function matchesSnapshot(current: BrowserState, expected: BrowserState) {
 
 function addQuickSite(catalog: Category[], site: Pick<Site, 'name' | 'url'>) {
   const newId = createSiteIdAllocator(catalog)
-  let categoryIndex = catalog.findIndex(category => category.name === '快速收藏' && category.enName === 'Quick saves')
+  let categoryIndex = catalog.findIndex(category => category.enName === 'Quick saves' && (category.name === category.enName || category.name === '快速收藏'))
   if (categoryIndex === -1) {
-    addCategory(catalog, { id: newId(builtInDestinationIds.quickSaves), name: '快速收藏', enName: 'Quick saves', groupList: [] })
+    addCategory(catalog, { id: newId(builtInDestinationIds.quickSaves), name: 'Quick saves', enName: 'Quick saves', groupList: [] })
     categoryIndex = catalog.length - 1
   }
   const groups = catalog[categoryIndex].groupList
-  let groupIndex = groups.findIndex(group => group.name === '链接' && group.enName === 'Links')
+  let groupIndex = groups.findIndex(group => group.enName === 'Links' && (group.name === group.enName || group.name === '链接'))
   if (groupIndex === -1) {
-    addGroup(catalog, categoryIndex, { id: newId(builtInDestinationIds.quickLinks), name: '链接', enName: 'Links', siteList: [] })
+    addGroup(catalog, categoryIndex, { id: newId(builtInDestinationIds.quickLinks), name: 'Links', enName: 'Links', siteList: [] })
     groupIndex = groups.length - 1
   }
   return addSite(catalog, categoryIndex, groupIndex, site) ?? categoryIndex

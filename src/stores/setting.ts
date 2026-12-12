@@ -1,10 +1,9 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
-import { usePreferredDark, usePreferredLanguages } from '@vueuse/core'
+import { usePreferredDark } from '@vueuse/core'
 import { iconChoices, settingChoice, themeChoices } from '@/domain/settings'
 import { useSavedStateStore } from '@/stores/saved-state'
-import type { Language, Settings } from '@/types'
 
 export const useSettingStore = defineStore('setting', () => {
   const route = useRoute()
@@ -19,22 +18,8 @@ export const useSettingStore = defineStore('setting', () => {
     return undefined
   })
   const saved = useSavedStateStore()
-  const languages = usePreferredLanguages()
-  function resolveLocale(value: Settings['locale']): Language {
-    if (value !== 'auto')
-      return value
-
-    return languages.value[0]?.toLowerCase().startsWith('zh') ? 'zh-CN' : 'en'
-  }
-
-  const locale = computed(() => resolveLocale(saved.settings.locale))
-
-  function t(zh: string, en: string): string {
-    return locale.value === 'zh-CN' ? zh : en
-  }
-
   function bookmarkLabel(item: { name: string; enName?: string }): string {
-    return t(item.name, item.enName ?? item.name)
+    return item.enName ?? item.name
   }
 
   const isDragging = ref(false)
@@ -61,8 +46,6 @@ export const useSettingStore = defineStore('setting', () => {
     isBookmarkImport,
     isAbout,
     settings: computed(() => saved.settings),
-    locale,
-    t,
     bookmarkLabel,
     isDragging,
     setIsDragging,

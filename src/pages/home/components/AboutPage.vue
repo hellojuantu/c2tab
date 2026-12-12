@@ -1,20 +1,14 @@
-<script setup lang="ts">
-import { useSettingStore } from '@/stores/setting'
-
-const { t } = useSettingStore()
-</script>
-
 <template>
   <section class="about" aria-labelledby="about-title">
     <h2 id="about-title">
       C2Tab
     </h2>
-    <p>{{ t('少一点干扰，多一点专注。', 'Less noise. More focus.') }}</p>
-    <p>{{ t('在起始页打开书签、搜索网页，或向 AI 助手提问。', 'Open your bookmarks, search the web, or ask an AI assistant from your start page.') }}</p>
+    <p>Less noise. More focus.</p>
+    <p>Open your bookmarks, search the web, or ask an AI assistant from your start page.</p>
     <div class="about-links">
       <a href="https://github.com/hellojuantu/c2tab" target="_blank" rel="noopener noreferrer">GitHub</a>
-      <a :href="t('/zh/privacy.html', '/privacy.html')">{{ t('隐私政策', 'Privacy policy') }}</a>
-      <a :href="t('/zh/terms.html', '/terms.html')">{{ t('服务条款', 'Terms of service') }}</a>
+      <a href="/privacy.html">Privacy policy</a>
+      <a href="/terms.html">Terms of service</a>
     </div>
   </section>
 </template>

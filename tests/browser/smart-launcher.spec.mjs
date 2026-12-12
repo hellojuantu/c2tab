@@ -208,8 +208,8 @@ test('the selector keeps the system keyboard cue in forced colors', async ({ pag
 for (const locale of ['en', 'zh-CN']) {
   test(`Enter sends the complete question directly to ChatGPT (${locale})`, async ({ page, context }) => {
     const { input, picker, outbound, clipboard } = await launch({ page, context }, { locale })
-    await expect(picker).toHaveAccessibleName(locale === 'en' ? 'Destination' : '目标平台')
-    await expect(input).toHaveAccessibleName(locale === 'en' ? 'Ask ChatGPT' : '问 ChatGPT')
+    await expect(picker).toHaveAccessibleName('Destination')
+    await expect(input).toHaveAccessibleName('Ask ChatGPT')
     const term = 'Plan dinner & compare C++ #1 中文'
     await Promise.all([
       page.waitForRequest(`${googleSuggestions}*`),
@@ -457,7 +457,7 @@ test.describe('mobile actions', () => {
     const { input } = await launch({ page, context }, { locale: 'zh-CN' }, [{ id: 5, name: title, url }])
     await input.fill('@很长的书签')
     const option = page.getByRole('option').filter({ hasText: title })
-    const action = option.getByText('打开', { exact: true })
+    const action = option.getByText('Open', { exact: true })
     await expect(action).toBeInViewport({ ratio: 1 })
     await expect(option).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
     await expect(action).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')

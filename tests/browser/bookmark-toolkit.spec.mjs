@@ -93,8 +93,8 @@ test('imports a browser export only after review, retaining nested folders, tags
     mimeType: 'text/html',
     buffer: Buffer.from(html),
   })
-  await expect(page.getByText('没有要导入的新书签或文件夹。')).toBeVisible()
-  await page.getByRole('button', { name: '完成', exact: true }).click()
+  await expect(page.getByText('No new bookmarks or folders to import.')).toBeVisible()
+  await page.getByRole('button', { name: 'Done', exact: true }).click()
   expect(await saved(page)).toEqual(catalog)
   await setSavedLocale(page, 'en')
   await page.reload()

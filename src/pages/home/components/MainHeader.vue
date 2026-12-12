@@ -8,25 +8,23 @@ import { useSettingStore } from '@/stores/setting'
 import { driveConfigured } from '@/utils/google-drive'
 
 const settingStore = useSettingStore()
-const { t } = settingStore
 const drive = useDriveBackupStore()
 const showDetails = ref(false)
 const showTooltip = ref(false)
 const statusButton = ref<HTMLButtonElement>()
-const connectLabel = computed(() => t('连接 Google Drive', 'Connect Google Drive'))
 const status = computed(() => {
   switch (drive.phase) {
-    case 'connected': return t('已同步', 'Synced')
-    case 'connecting': return t('正在检查同步状态', 'Checking sync')
-    case 'saving': return t('正在同步', 'Syncing')
-    case 'retry': return t('同步失败', 'Sync failed')
+    case 'connected': return 'Synced'
+    case 'connecting': return 'Checking sync'
+    case 'saving': return 'Syncing'
+    case 'retry': return 'Sync failed'
     case 'paused':
-    case 'reconnect': return t('同步已暂停', 'Sync paused')
-    default: return settingStore.driveUsed ? t('同步已暂停', 'Sync paused') : ''
+    case 'reconnect': return 'Sync paused'
+    default: return settingStore.driveUsed ? 'Sync paused' : ''
   }
 })
-const cloudLabel = computed(() => status.value || connectLabel.value)
-const problemText = computed(() => drive.problem ? t(...driveProblems[drive.problem]) : undefined)
+const cloudLabel = computed(() => status.value || 'Connect Google Drive')
+const problemText = computed(() => drive.problem ? driveProblems[drive.problem] : undefined)
 const hoverStatus = computed(() => problemText.value ? `${cloudLabel.value} · ${problemText.value}` : cloudLabel.value)
 
 function showPointerTooltip(event: PointerEvent) {
@@ -56,11 +54,11 @@ function reconnect() {
 }
 const syncAction = computed(() => {
   if (drive.phase === 'connected')
-    return { label: t('暂停同步', 'Pause syncing'), run: drive.pause }
+    return { label: 'Pause syncing', run: drive.pause }
   if (drive.phase === 'retry')
-    return { label: t('重试', 'Retry'), run: reconnect }
+    return { label: 'Retry', run: reconnect }
   if (drive.phase === 'paused' || drive.phase === 'reconnect' || (drive.phase === 'disconnected' && settingStore.driveUsed))
-    return { label: t('恢复同步', 'Resume syncing'), run: reconnect }
+    return { label: 'Resume syncing', run: reconnect }
   return undefined
 })
 </script>
@@ -98,12 +96,12 @@ const syncAction = computed(() => {
           <div class="backup-detail" role="group" aria-label="Google Drive" @keydown.esc="closeDetails">
             <strong>Google Drive</strong>
             <div v-if="drive.lastSaved" class="backup-updated">
-              <span>{{ t(...lastCloudUpdateLabel) }}</span>
+              <span>{{ lastCloudUpdateLabel }}</span>
               <time :datetime="drive.lastSaved.toISOString()">
-                {{ drive.lastSaved.toLocaleString(settingStore.locale, { dateStyle: 'short', timeStyle: 'short' }) }}
+                {{ drive.lastSaved.toLocaleString('en', { dateStyle: 'short', timeStyle: 'short' }) }}
               </time>
             </div>
-            <span v-else-if="drive.phase === 'connected'">{{ t('已与 Google Drive 同步。', 'Up to date') }}</span>
+            <span v-else-if="drive.phase === 'connected'">Up to date</span>
             <button v-if="syncAction" type="button" @click="syncAction.run()">
               {{ syncAction.label }}
             </button>
@@ -115,7 +113,7 @@ const syncAction = computed(() => {
     <RouterLink
       class="settings-link"
       :to="settingStore.isSetting ? '/' : '/setting'"
-      :aria-label="settingStore.isSetting ? t('返回首页', 'Back to home') : t('设置', 'Settings')"
+      :aria-label="settingStore.isSetting ? 'Back to home' : 'Settings'"
     >
       <span v-if="settingStore.isSetting" i-carbon:home aria-hidden="true" />
       <span v-else i-carbon:settings-adjust aria-hidden="true" />

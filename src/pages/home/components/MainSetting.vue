@@ -10,15 +10,13 @@ import BackupSettings from './BackupSettings.vue'
 import SettingsActions from './SettingsActions.vue'
 import SettingsContextAction from './SettingsContextAction.vue'
 import { providerOptions } from '@/domain/search-launcher'
-import { appearanceChoices, iconChoices, languageChoices, normalizeSettings, themeChoices } from '@/domain/settings'
-import type { SettingChoice } from '@/domain/settings'
+import { appearanceChoices, iconChoices, normalizeSettings, themeChoices } from '@/domain/settings'
 import type { Settings } from '@/types'
 import { useSettingStore } from '@/stores/setting'
 import { useSiteStore } from '@/stores/site'
 
 const settingStore = useSettingStore()
 const siteStore = useSiteStore()
-const { t } = settingStore
 const router = useRouter()
 const message = useMessage()
 const restoring = ref(false)
@@ -38,7 +36,7 @@ function save(changes: Partial<Settings>) {
       await siteStore.savePreferences(changes)
     }
     catch {
-      message.error(t('无法在此浏览器中保存偏好设置。', 'Your browser could not save these preferences.'))
+      message.error('Your browser could not save these preferences.')
     }
     finally {
       pending.value = pending.value.slice(1)
@@ -46,7 +44,6 @@ function save(changes: Partial<Settings>) {
   })
 }
 
-// Home and the bookmark editor initialize from the committed preferences.
 onBeforeRouteUpdate(() => lastSave)
 
 async function restoreDefaults() {
@@ -57,47 +54,42 @@ async function restoreDefaults() {
     await lastSave
     await siteStore.restoreSavedState(undefined, normalizeSettings())
     if (active) {
-      message.success(t('已恢复默认设置。', 'Defaults restored.'))
+      message.success('Defaults restored.')
       await router.push('/')
     }
   }
   catch {
     if (active)
-      message.error(t('无法在此浏览器中恢复默认设置。', 'This browser could not restore the defaults.'))
+      message.error('This browser could not restore the defaults.')
   }
   finally {
     restoring.value = false
   }
 }
-
-function choices<Value extends string>(items: readonly SettingChoice<Value>[]) {
-  return items.map(item => ({ label: t(item.zh, item.en), value: item.value }))
-}
 </script>
 
 <template>
-  <section class="preferences" :aria-label="t('偏好设置', 'Preferences')" :aria-busy="restoring" :inert="restoring">
+  <section class="preferences" aria-label="Preferences" :aria-busy="restoring" :inert="restoring">
     <div class="preference-groups">
       <section aria-labelledby="appearance-heading">
         <h2 id="appearance-heading">
-          {{ t('语言与外观', 'Language & appearance') }}
+          Theme & appearance
         </h2>
-        <SettingSelection :model-value="preferences.locale" :title="t('界面语言', 'Interface language')" :options="choices(languageChoices)" @update:model-value="save({ locale: $event })" />
-        <SettingSelection :model-value="preferences.theme" :title="t('主题配色', 'Theme palette')" :options="choices(themeChoices)" @update:model-value="save({ theme: $event })" />
-        <SettingSelection :model-value="preferences.siteStyle" :title="t('明暗模式', 'Appearance')" :options="choices(appearanceChoices)" @update:model-value="save({ siteStyle: $event })" />
+        <SettingSelection :model-value="preferences.theme" title="Theme palette" :options="themeChoices" @update:model-value="save({ theme: $event })" />
+        <SettingSelection :model-value="preferences.siteStyle" title="Appearance" :options="appearanceChoices" @update:model-value="save({ siteStyle: $event })" />
       </section>
 
       <section aria-labelledby="links-heading">
         <h2 id="links-heading">
-          {{ t('书签与链接', 'Bookmarks & links') }}
+          Bookmarks & links
         </h2>
-        <SettingSelection :model-value="preferences.defaultProvider" :title="t('默认 AI 或搜索平台', 'Default AI or search engine')" :options="providerOptions" @update:model-value="save({ defaultProvider: $event })" />
-        <SettingSelection :model-value="preferences.iconStyle" :title="t('站点图标', 'Link icons')" :options="choices(iconChoices)" @update:model-value="save({ iconStyle: $event })" />
+        <SettingSelection :model-value="preferences.defaultProvider" title="Default AI or search engine" :options="providerOptions" @update:model-value="save({ defaultProvider: $event })" />
+        <SettingSelection :model-value="preferences.iconStyle" title="Link icons" :options="iconChoices" @update:model-value="save({ iconStyle: $event })" />
       </section>
       <BackupSettings class="preference-tools" />
       <section class="preference-tools" aria-labelledby="ai-settings-heading">
         <h2 id="ai-settings-heading">
-          {{ t('AI 助手', 'AI assistant') }}
+          AI assistant
         </h2>
         <AiConnections />
       </section>
@@ -107,22 +99,22 @@ function choices<Value extends string>(items: readonly SettingChoice<Value>[]) {
         <template #icon>
           <span i-carbon:undo />
         </template>
-        {{ t('恢复默认', 'Restore defaults') }}
+        Restore defaults
       </SettingsContextAction>
     </SettingsActions>
   </section>
 
   <ConfirmationDialog
     :show="confirmingRestore"
-    :title="t('恢复默认', 'Restore defaults')"
-    :confirm-label="t('恢复', 'Restore')"
+    title="Restore defaults"
+    confirm-label="Restore"
     :busy="restoring"
     @cancel="confirmingRestore = false"
     @confirm="restoreDefaults"
   >
-    <p>{{ t('此设备上的书签和偏好设置将恢复为默认值。', 'This replaces your bookmarks and preferences on this device with the defaults.') }}</p>
+    <p>This replaces your bookmarks and preferences on this device with the defaults.</p>
     <p v-if="settingStore.driveUsed">
-      {{ t(...syncChangeNotice) }}
+      {{ syncChangeNotice }}
     </p>
   </ConfirmationDialog>
 </template>

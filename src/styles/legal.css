@@ -15,22 +15,6 @@ main {
   overflow-wrap: anywhere;
 }
 
-nav { display: flex; align-items: center; gap: .5rem; }
-nav a, nav span {
-  display: grid;
-  box-sizing: border-box;
-  width: 4.5rem;
-  height: 38px;
-  place-items: center;
-  border-bottom: 2px solid transparent;
-  color: var(--muted);
-  font-size: .875rem;
-  font-weight: 550;
-  line-height: 1;
-  text-decoration: none;
-}
-nav a:hover { color: inherit; }
-nav [aria-current] { color: inherit; border-bottom-color: currentColor; }
 a { color: inherit; text-underline-offset: .2em; }
 a:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 h1, h2 { line-height: 1.25; text-wrap: balance; }

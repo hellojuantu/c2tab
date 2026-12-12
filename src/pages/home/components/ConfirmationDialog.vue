@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { useId } from 'vue'
 import { NButton, NModal } from 'naive-ui'
-import { useSettingStore } from '@/stores/setting'
 
 const { returnFocusTo } = defineProps<{
   show: boolean
@@ -11,7 +10,6 @@ const { returnFocusTo } = defineProps<{
   returnFocusTo?: HTMLButtonElement
 }>()
 const emit = defineEmits<{ cancel: []; confirm: [] }>()
-const { t } = useSettingStore()
 const descriptionId = useId()
 </script>
 
@@ -34,7 +32,7 @@ const descriptionId = useId()
     </div>
     <template #action>
       <NButton class="confirmation-action" :disabled="busy" @click="emit('cancel')">
-        {{ t('取消', 'Cancel') }}
+        Cancel
       </NButton>
       <NButton class="confirmation-action" type="error" :loading="busy" @click="emit('confirm')">
         {{ confirmLabel }}

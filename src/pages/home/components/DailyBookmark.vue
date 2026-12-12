@@ -3,8 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { dailyFeature } from '@/domain/preset'
 import { useSettingStore } from '@/stores/setting'
 
-const settingStore = useSettingStore()
-const { t, bookmarkLabel } = settingStore
+const { bookmarkLabel } = useSettingStore()
 const today = ref(new Date())
 const feature = computed(() => dailyFeature(today.value))
 let timer: number
@@ -30,7 +29,7 @@ onBeforeUnmount(() => window.clearTimeout(timer))
   >
     <img :src="feature.image" alt="" width="1440" height="480" loading="lazy" decoding="async">
     <div class="daily-label">
-      <span>{{ t('今日书签', 'Daily bookmark') }}</span>
+      <span>Daily bookmark</span>
       <strong>{{ bookmarkLabel(feature.bookmark) }}</strong>
     </div>
   </a>

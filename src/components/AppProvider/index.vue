@@ -6,16 +6,13 @@ import {
   commonDark,
   commonLight,
   darkTheme,
-  zhCN,
 } from 'naive-ui'
 import { useSettingStore } from '@/stores/setting'
 
 const settingStore = useSettingStore()
 
 watchEffect(() => {
-  const root = document.documentElement
-  root.lang = settingStore.locale
-  root.classList.toggle('dark', settingStore.isDark)
+  document.documentElement.classList.toggle('dark', settingStore.isDark)
 })
 
 watchEffect(() => {
@@ -50,7 +47,6 @@ const themeOverrides = computed(() => {
   <NConfigProvider
     :theme="settingStore.isDark ? darkTheme : undefined"
     :theme-overrides="themeOverrides"
-    :locale="settingStore.locale === 'zh-CN' ? zhCN : undefined"
     preflight-style-disabled
     style="position: relative;"
   >

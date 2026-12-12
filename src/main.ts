@@ -9,8 +9,7 @@ import '@/styles/index.scss'
 async function start() {
   const pinia = createPinia()
   const saved = useSavedStateStore(pinia)
-  const zh = navigator.language.toLowerCase().startsWith('zh')
-  const storageError = zh ? '无法读取此设备上的书签和设置。' : 'Could not read the bookmarks and settings on this device.'
+  const storageError = 'Could not read the bookmarks and settings on this device.'
 
   try {
     await saved.refresh()
@@ -19,7 +18,7 @@ async function start() {
     createApp({
       render: () => h('main', { role: 'alert' }, [
         h('p', storageError),
-        h('button', { type: 'button', onClick: () => location.reload() }, zh ? '重试' : 'Retry'),
+        h('button', { type: 'button', onClick: () => location.reload() }, 'Retry'),
       ]),
     }).mount('#app')
     return

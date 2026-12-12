@@ -1,16 +1,13 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router'
-import { useSettingStore } from '@/stores/setting'
-
-const { t } = useSettingStore()
 </script>
 
 <template>
   <div class="settings-actions">
-    <div class="settings-actions-bar" role="group" :aria-label="t('设置操作', 'Settings actions')">
+    <div class="settings-actions-bar" role="group" aria-label="Settings actions">
       <slot />
       <RouterLink class="back" to="/">
-        {{ t('返回', 'Back') }}
+        Back
       </RouterLink>
     </div>
   </div>

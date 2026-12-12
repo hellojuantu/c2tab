@@ -1,10 +1,8 @@
 import type { Provider } from './launcher'
 
-export type Language = 'zh-CN' | 'en'
-
 export interface Settings {
   defaultProvider: Provider
-  locale: Language | 'auto'
+  locale: 'auto' | 'en' | 'zh-CN'
   theme: string
   iconStyle: string
   siteStyle: string

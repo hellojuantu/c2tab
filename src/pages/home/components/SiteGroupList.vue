@@ -13,7 +13,7 @@ const modalStore = useModalStore()
 const siteStore = useSiteStore()
 const settingStore = useSettingStore()
 
-const { t, bookmarkLabel } = settingStore
+const { bookmarkLabel } = settingStore
 
 function bookmarkHref(url: string) {
   return new URL(url).href
@@ -94,7 +94,7 @@ watch(() => siteStore.cateIndex, () => {
               </template>
               <template #footer>
                 <div v-if="!settingStore.isDragging && settingStore.isEditingBookmarks && group.siteList.length < SITES_PER_GROUP" class="add-slot">
-                  <button class="add-chip" type="button" :aria-label="t('添加书签', 'Add bookmark')" @click="modalStore.showModal('add', 'site', i)">
+                  <button class="add-chip" type="button" aria-label="Add bookmark" @click="modalStore.showModal('add', 'site', i)">
                     +
                   </button>
                 </div>
@@ -109,13 +109,13 @@ watch(() => siteStore.cateIndex, () => {
       type="button"
       class="more-groups"
       :aria-expanded="showMore"
-      :aria-label="showMore ? t('收起分组', 'Fewer groups') : t('更多分组', 'More groups')"
+      :aria-label="showMore ? 'Fewer groups' : 'More groups'"
       @click="showMore = !showMore"
     >
-      {{ showMore ? t('收起', 'Less') : t('更多', 'More') }}
+      {{ showMore ? 'Less' : 'More' }}
     </button>
     <div v-if="addGroupVisible" class="add-group">
-      <button class="add-chip" type="button" :aria-label="t('添加分组', 'Add group')" @click="modalStore.showModal('add', 'group')">
+      <button class="add-chip" type="button" aria-label="Add group" @click="modalStore.showModal('add', 'group')">
         +
       </button>
     </div>

@@ -6,12 +6,12 @@
   "data": [
     {
       "id": 1682952453886,
-      "name": "日常",
+      "name": "Everyday",
       "enName": "Everyday",
       "groupList": [
         {
           "id": 6000,
-          "name": "AI 工具",
+          "name": "AI",
           "enName": "AI",
           "siteList": [
             {"id": 6001, "name": "ChatGPT", "url": "https://chatgpt.com/"},
@@ -24,7 +24,7 @@
         },
         {
           "id": 1691511355817,
-          "name": "社交",
+          "name": "Social",
           "enName": "Social",
           "siteList": [
             {"id": 5005, "name": "X", "url": "https://x.com/"},
@@ -37,7 +37,7 @@
         },
         {
           "id": 1683444576461,
-          "name": "资讯",
+          "name": "News",
           "enName": "News",
           "siteList": [
             {"id": 5006, "name": "BBC", "url": "https://www.bbc.com/news"},
@@ -50,7 +50,7 @@
         },
         {
           "id": 1683444783560,
-          "name": "购物",
+          "name": "Shopping",
           "enName": "Shopping",
           "siteList": [
             {"id": 1683445251969, "name": "Amazon", "url": "https://www.amazon.com/"},
@@ -63,7 +63,7 @@
         },
         {
           "id": 1683445511073,
-          "name": "影视",
+          "name": "Video",
           "enName": "Video",
           "siteList": [
             {"id": 5018, "name": "YouTube", "url": "https://www.youtube.com/"},
@@ -76,10 +76,10 @@
         },
         {
           "id": 335,
-          "name": "出行",
+          "name": "Travel",
           "enName": "Travel",
           "siteList": [
-            {"id": 340, "name": "Google 地图", "url": "https://www.google.com/maps", "enName": "Google Maps"},
+            {"id": 340, "name": "Google Maps", "url": "https://www.google.com/maps", "enName": "Google Maps"},
             {"id": 341, "name": "OpenStreetMap", "url": "https://www.openstreetmap.org/"},
             {"id": 5040, "name": "Wikivoyage", "url": "https://www.wikivoyage.org/"},
             {"id": 5041, "name": "Skyscanner", "url": "https://www.skyscanner.com/"},
@@ -89,7 +89,7 @@
         },
         {
           "id": 321,
-          "name": "音乐",
+          "name": "Music",
           "enName": "Music",
           "siteList": [
             {"id": 324, "name": "Apple Music", "url": "https://music.apple.com/"},
@@ -102,7 +102,7 @@
         },
         {
           "id": 1683445778020,
-          "name": "招聘",
+          "name": "Jobs",
           "enName": "Jobs",
           "siteList": [
             {"id": 5024, "name": "Indeed", "url": "https://www.indeed.com/"},
@@ -117,12 +117,12 @@
     },
     {
       "id": 1683446922689,
-      "name": "开发",
+      "name": "Development",
       "enName": "Development",
       "groupList": [
         {
           "id": 1683458769247,
-          "name": "文档",
+          "name": "Docs",
           "enName": "Docs",
           "siteList": [
             {"id": 1683458778330, "name": "MDN", "url": "https://developer.mozilla.org/"},
@@ -135,7 +135,7 @@
         },
         {
           "id": 1683447020506,
-          "name": "社区",
+          "name": "Community",
           "enName": "Community",
           "siteList": [
             {"id": 1683447166449, "name": "Stackoverflow", "url": "https://stackoverflow.com/"},
@@ -148,7 +148,7 @@
         },
         {
           "id": 1683447260831,
-          "name": "平台",
+          "name": "Platforms",
           "enName": "Platforms",
           "siteList": [
             {"id": 1683447074735, "name": "Github", "url": "https://github.com/"},
@@ -161,7 +161,7 @@
         },
         {
           "id": 1683458693922,
-          "name": "云服务",
+          "name": "Cloud",
           "enName": "Cloud",
           "siteList": [
             {"id": 1683458716567, "name": "AWS", "url": "https://aws.amazon.com/"},
@@ -174,7 +174,7 @@
         },
         {
           "id": 1691511821007,
-          "name": "工具",
+          "name": "Tools",
           "enName": "Tools",
           "siteList": [
             {"id": 1691511839205, "name": "Postman", "url": "https://www.postman.com/"},
@@ -187,7 +187,7 @@
         },
         {
           "id": 349,
-          "name": "软件包",
+          "name": "Packages",
           "enName": "Packages",
           "siteList": [
             {"id": 350, "name": "npm", "url": "https://www.npmjs.com/"},
@@ -200,7 +200,7 @@
         },
         {
           "id": 356,
-          "name": "练习",
+          "name": "Practice",
           "enName": "Practice",
           "siteList": [
             {"id": 358, "name": "Exercism", "url": "https://exercism.org/"},
@@ -213,13 +213,13 @@
         },
         {
           "id": 392,
-          "name": "课程",
+          "name": "Courses",
           "enName": "Courses",
           "siteList": [
             {"id": 395, "name": "Coursera", "url": "https://www.coursera.org/"},
             {"id": 396, "name": "edX", "url": "https://www.edx.org/"},
             {"id": 397, "name": "MIT OCW", "url": "https://ocw.mit.edu/"},
-            {"id": 398, "name": "可汗学院", "url": "https://www.khanacademy.org/", "enName": "Khan Academy"},
+            {"id": 398, "name": "Khan Academy", "url": "https://www.khanacademy.org/", "enName": "Khan Academy"},
             {"id": 5080, "name": "OpenLearn", "url": "https://www.open.edu/openlearn/"},
             {"id": 5081, "name": "CS50", "url": "https://cs50.harvard.edu/x/"}
           ]
@@ -228,12 +228,12 @@
     },
     {
       "id": 285,
-      "name": "设计",
+      "name": "Design",
       "enName": "Design",
       "groupList": [
         {
           "id": 286,
-          "name": "灵感",
+          "name": "Inspiration",
           "enName": "Inspiration",
           "siteList": [
             {"id": 287, "name": "Dribbble", "url": "https://dribbble.com/"},
@@ -246,7 +246,7 @@
         },
         {
           "id": 293,
-          "name": "图库",
+          "name": "Photos",
           "enName": "Photos",
           "siteList": [
             {"id": 294, "name": "Unsplash", "url": "https://unsplash.com/"},
@@ -259,7 +259,7 @@
         },
         {
           "id": 300,
-          "name": "素材",
+          "name": "Assets",
           "enName": "Assets",
           "siteList": [
             {"id": 301, "name": "Freepik", "url": "https://www.freepik.com/"},
@@ -272,7 +272,7 @@
         },
         {
           "id": 307,
-          "name": "图标",
+          "name": "Icons",
           "enName": "Icons",
           "siteList": [
             {"id": 308, "name": "Flaticon", "url": "https://www.flaticon.com/"},
@@ -285,7 +285,7 @@
         },
         {
           "id": 314,
-          "name": "颜色",
+          "name": "Color",
           "enName": "Color",
           "siteList": [
             {"id": 315, "name": "Adobe Color", "url": "https://color.adobe.com/"},
@@ -298,7 +298,7 @@
         },
         {
           "id": 377,
-          "name": "原型",
+          "name": "Prototyping",
           "enName": "Prototyping",
           "siteList": [
             {"id": 378, "name": "Figma", "url": "https://www.figma.com/"},
@@ -311,7 +311,7 @@
         },
         {
           "id": 370,
-          "name": "字体",
+          "name": "Fonts",
           "enName": "Fonts",
           "siteList": [
             {"id": 371, "name": "Google Fonts", "url": "https://fonts.google.com/"},
@@ -324,7 +324,7 @@
         },
         {
           "id": 384,
-          "name": "规范",
+          "name": "Guidelines",
           "enName": "Guidelines",
           "siteList": [
             {"id": 385, "name": "Material 3", "url": "https://m3.material.io/"},

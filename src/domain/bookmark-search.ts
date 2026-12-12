@@ -1,4 +1,3 @@
-import type { Language } from '../types/setting'
 import type { Category, Group, Site } from '../types/site'
 
 interface BookmarkSearchResult {
@@ -44,9 +43,9 @@ function matches(text: string, term: string) {
   return text.startsWith(term) || text.includes(` ${term}`)
 }
 
-function scoreBookmark({ site, category, group }: BookmarkSearchResult, url: URL, phrase: string, terms: string[], locale: Language) {
-  const primary = normalize(locale === 'en' ? site.enName ?? site.name : site.name)
-  const alternate = normalize(locale === 'en' ? site.name : site.enName ?? '')
+function scoreBookmark({ site, category, group }: BookmarkSearchResult, url: URL, phrase: string, terms: string[]) {
+  const primary = normalize(site.enName ?? site.name)
+  const alternate = normalize(site.enName ? site.name : '')
   const hostname = url.hostname.replace(/^www\./, '')
   const address = normalize(`${url.host.replace(/^www\./, '')}${url.pathname}${url.search}${url.hash}`)
   const tags = (site.tags ?? []).map(normalize)
@@ -60,7 +59,6 @@ function scoreBookmark({ site, category, group }: BookmarkSearchResult, url: URL
   if (!terms.length)
     return 0
 
-  // Every meaningful word must match, even when it matches a different field.
   const fields = [
     primary, alternate, tags.join(' '), address, hostKeywords.get(hostname) ?? '',
     normalize(`${group.name} ${group.enName ?? ''}`), normalize(`${category.name} ${category.enName ?? ''}`),
@@ -75,12 +73,12 @@ function scoreBookmark({ site, category, group }: BookmarkSearchResult, url: URL
   return score / terms.length
 }
 
-export function searchBookmarks(catalog: readonly Category[], query: string, locale: Language): BookmarkSearchResult[] {
+export function searchBookmarks(catalog: readonly Category[], query: string): BookmarkSearchResult[] {
   const phrase = normalize(query.trim().replace(/^https?:\/\//i, '').replace(/^www\./i, ''))
   if (!phrase && query.trim())
     return []
 
-  const words = new Intl.Segmenter(locale, { granularity: 'word' }).segment(phrase)
+  const words = new Intl.Segmenter('en', { granularity: 'word' }).segment(phrase)
   const terms = [...new Set(Array.from(words, item => item.segment).filter(term => term !== ' ' && !fillerWords.has(term)))]
   const ranked = new Map<string, { result: BookmarkSearchResult; score: number }>()
   for (const category of catalog) {
@@ -88,7 +86,7 @@ export function searchBookmarks(catalog: readonly Category[], query: string, loc
       for (const site of group.siteList) {
         const url = new URL(site.url)
         const result = { site, category, group, href: url.href }
-        const score = phrase ? scoreBookmark(result, url, phrase, terms, locale) : 1
+        const score = phrase ? scoreBookmark(result, url, phrase, terms) : 1
         if (score > (ranked.get(url.href)?.score ?? 0))
           ranked.set(url.href, { result, score })
       }

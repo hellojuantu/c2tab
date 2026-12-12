@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { providers } from '../src/types/launcher.ts'
-import { appearanceChoices, iconChoices, languageChoices, normalizeSettings, themeChoices } from '../src/domain/settings.ts'
+import { appearanceChoices, iconChoices, normalizeSettings, themeChoices } from '../src/domain/settings.ts'
 
 const factory = {
   theme: 'MoonWhite',
@@ -34,11 +34,14 @@ for (const defaultProvider of providers)
   assert.equal(normalizeSettings({ defaultProvider }).defaultProvider, defaultProvider)
 assert.equal(normalizeSettings({ defaultProvider: 'github' }).defaultProvider, factory.defaultProvider)
 
+for (const locale of ['auto', 'zh-CN', 'en'])
+  assert.equal(normalizeSettings({ locale }).locale, locale)
+assert.equal(normalizeSettings({ locale: 'invalid' }).locale, factory.locale)
+
 const choices = {
   theme: themeChoices,
   iconStyle: iconChoices,
   siteStyle: appearanceChoices,
-  locale: languageChoices,
 }
 for (const [key, items] of Object.entries(choices)) {
   const values = items.map(item => item.value)
