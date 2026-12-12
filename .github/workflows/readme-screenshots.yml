@@ -30,3 +30,15 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run check:screenshots
+        id: compare
+      - run: npm run screenshots:update
+        if: failure() && steps.compare.outcome == 'failure'
+        id: render
+      - uses: actions/upload-artifact@v7
+        if: failure() && steps.render.outcome == 'success'
+        with:
+          name: readme-screenshots
+          path: |
+            public/img/index.png
+            public/img/settings.png
+          retention-days: 3
