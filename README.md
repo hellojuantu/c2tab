@@ -43,13 +43,10 @@ npm run dev
 
 Development and production preview both use [http://127.0.0.1:1890/](http://127.0.0.1:1890/).
 
-Run these checks and build the site before committing.
+Run the [contributor checks](CONTRIBUTING.md) and build the site before committing.
 
 ```sh
-npm run lint
-npm run check:architecture
-npm run check:types
-npm run build
+npm test
 ```
 
 Install the browsers once. Run the browser tests after building the site.

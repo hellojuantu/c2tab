@@ -1,15 +1,16 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import {onBeforeUnmount, onMounted, ref} from 'vue'
 
 const time = ref('')
 let timer: number
 
 function updateTime() {
-  const now = new Date()
-  const hours = String(now.getHours()).padStart(2, '0')
-  const minutes = String(now.getMinutes()).padStart(2, '0')
-  time.value = `${hours}:${minutes}`
-  timer = window.setTimeout(updateTime, 60_000 - now.getSeconds() * 1_000 - now.getMilliseconds())
+    const now = new Date()
+    const hours = String(now.getHours()).padStart(2, '0')
+    const minutes = String(now.getMinutes()).padStart(2, '0')
+    time.value = `${hours}:${minutes}`
+    const untilNextMinute = 60_000 - now.getSeconds() * 1_000 - now.getMilliseconds()
+    timer = window.setTimeout(updateTime, untilNextMinute)
 }
 
 onMounted(updateTime)

@@ -1,39 +1,43 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import {computed, ref, watch} from 'vue'
+
 import CatalogList from './CatalogList.vue'
-import Favicon from './Favicon.vue'
-import type { Group, Site } from '@/types'
-import { SITES_PER_GROUP } from '@/domain/catalog'
-import { PREVIEW_GROUPS } from '@/domain/preset'
-import { useModalStore } from '@/stores/modal'
-import { useSettingStore } from '@/stores/setting'
-import { useSiteStore } from '@/stores/site'
+import BookmarkFavicon from './BookmarkFavicon.vue'
+import type {Group, Site} from '@/types'
+import {SITES_PER_GROUP} from '@/domain/catalog'
+import {PREVIEW_GROUPS} from '@/domain/preset'
+import {useModalStore} from '@/stores/modal'
+import {useSettingStore} from '@/stores/setting'
+import {useSiteStore} from '@/stores/site'
 
 const modalStore = useModalStore()
 const siteStore = useSiteStore()
 const settingStore = useSettingStore()
 
-const { t, bookmarkLabel } = settingStore
+const {t, bookmarkLabel} = settingStore
 
 function bookmarkHref(url: string) {
-  return new URL(url).href
+    return new URL(url).href
 }
 
 function handleSiteClick(groupIndex: number, siteIndex: number) {
-  if (settingStore.isEditingBookmarks)
-    modalStore.showModal('update', 'site', groupIndex, siteIndex)
+    if (settingStore.isEditingBookmarks) {
+        modalStore.showModal('update', 'site', groupIndex, siteIndex)
+    }
 }
 
 const addGroupVisible = computed(() => settingStore.isEditingBookmarks && siteStore.data.length > 0)
 
 const showMore = ref(false)
 const groups = computed(() => {
-  const current = siteStore.currentCateData.groupList
-  return (settingStore.isEditingBookmarks || showMore.value) ? current : current.slice(0, PREVIEW_GROUPS)
+    const current = siteStore.currentCateData.groupList
+    const expanded = settingStore.isEditingBookmarks || showMore.value
+    return expanded ? current : current.slice(0, PREVIEW_GROUPS)
 })
+
 const hasMore = computed(() => !settingStore.isEditingBookmarks && siteStore.currentCateData.groupList.length > PREVIEW_GROUPS)
 watch(() => siteStore.cateIndex, () => {
-  showMore.value = false
+    showMore.value = false
 })
 </script>
 
@@ -83,7 +87,7 @@ watch(() => siteStore.cateIndex, () => {
                     :title="bookmarkLabel(site)"
                     @click="handleSiteClick(i, index)"
                   >
-                    <Favicon
+                    <BookmarkFavicon
                       v-if="settingStore.settings.iconStyle !== 'None'"
                       class="shrink-0"
                       :site="site"

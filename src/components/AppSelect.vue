@@ -1,25 +1,25 @@
 <script setup lang="ts" generic="T extends string | number">
 const props = defineProps<{
-  modelValue: T
-  options: readonly { value: T; label: string }[]
-  label: string
-  disabled?: boolean
+    modelValue: T
+    options: readonly {value: T; label: string}[]
+    label: string
+    disabled?: boolean
 }>()
 
 const emit = defineEmits<{
-  (event: 'update:modelValue', value: T): void
-  (event: 'change', value: Event): void
-  (event: 'focus', value: FocusEvent): void
+    (event: 'update:modelValue', value: T): void
+    (event: 'change', value: Event): void
+    (event: 'focus', value: FocusEvent): void
 }>()
 
 function update(event: Event) {
-  if (event.target instanceof HTMLSelectElement) {
-    const option = props.options[event.target.selectedIndex]
-    if (option) {
-      emit('update:modelValue', option.value)
-      emit('change', event)
+    if (event.target instanceof HTMLSelectElement) {
+        const option = props.options[event.target.selectedIndex]
+        if (option) {
+            emit('update:modelValue', option.value)
+            emit('change', event)
+        }
     }
-  }
 }
 </script>
 

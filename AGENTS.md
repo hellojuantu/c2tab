@@ -1,19 +1,5 @@
-# C2Tab engineering rules
+# C2Tab
 
-| Rule | Check |
-| --- | --- |
-| Read and write saved state through the site or settings store. Seed browser tests through `tests/browser/support/browser-state.mjs`. | `npm run lint` reserves IndexedDB access for the app and test modules that own it. It rejects `localStorage` in both. |
-| Encode v2 browser settings and backup files through `domain/backup.ts`. Export saved JSON through `siteStore.exportSavedBackup()`. | `npm run check:architecture` checks the encoders. `navigation.spec.mjs` verifies both the saved settings and the downloaded file for implicit defaults and a deliberately empty catalog. |
-| Start temporary HTTP servers through `tests/support/http-server.mjs`. | `npm run lint` checks server imports. `npm run check:static-site` verifies that the server closes open connections at shutdown. |
-| Render dropdowns with `AppSelect.vue`. Preserve native keyboard focus and touch targets. | `npm run check:architecture` enforces the dropdown boundary. `npm run check:browser` checks touch sizing, focus and keyboard operation. |
-| Always show the home banner, open links in the current tab, and render Google autocomplete suggestions as plain text. | `npm run check:architecture` checks preference normalization. Browser tests exercise old settings values and check the Preferences screen. |
-| Fix lint warnings. Use `ConfirmationDialog.vue` for Restore defaults, Drive disconnect, and JSON restore. | ESLint's `no-alert` rule rejects native confirmations. Browser tests exercise the in-app dialogs. |
-| Link each packaged tab icon from an HTML entry. | `npm run check:architecture` compares favicon files in `public/` with the home and legal page links. |
-| Update the README images with `npm run screenshots:update` when the screens shown in the README change. | CI runs `npm run check:screenshots` to render the pages in pinned Chromium and compare the images. |
-| Reconcile Drive bookmarks and preferences in the domain merge. | `npm run check:architecture` checks simultaneous edits, moves and deletes. Browser tests check conditional uploads and recovery after a lost response. |
-| Register WebMCP tools through `useBookmarkTools.ts`. Define their schemas and operations in `domain/bookmark-tools.ts` and apply writes through the site store. | `tests/browser/webmcp.spec.mjs` exercises the registered tools with valid and stale revisions and damaged catalogs. |
-| Use labels and controls in Preferences rows. Show **Connect** or **Disconnect** in Settings and confirm before disconnecting. On the home page, show sync status on cloud icon hover and the last known Drive update in the menu. Offer one action for the current state. Use **Pause syncing** when synced, **Resume syncing** when paused, and **Retry** after a failed transfer. | Browser tests cover the Settings row, pause across tabs and reloads, menu action, cloud icon alignment, hover text and both outcomes of the confirmation. |
-| Use `PreferenceActionRow.vue` for Preferences actions. Keep the steady sync row to its label and control. | `npm run check:architecture` reserves the action-row markup for its owner. `backup-layout.spec.mjs` checks the visible copy in paused sync in both languages. |
-| Align the controls for Google Drive sync, local backups and **Copy prompt** in one column. Keep both JSON buttons side by side when space permits. On touch screens, show 36px-tall preference controls with a tap target of at least 44px. | Chromium and WebKit check alignment, visible height and both edges of the tap target. |
-| Keep the domain, shared types and Pages Functions independent of the browser UI framework. | `npm run check:architecture` checks imports, runtime boundaries and cycles. Export the checked graph with `node scripts/check-imports.mjs --dot`. |
-| Write repository docs and development previews in English. Publish the product UI and legal pages in English and Simplified Chinese. | `npm run lint` checks Markdown prose and preview scripts for stray Chinese text. Browser tests follow both language links on the legal pages and exercise localized controls. |
+- Use [verify-c2tab](.cursor/skills/verify-c2tab/SKILL.md) for browser evidence. Use disposable profiles and synthetic bookmarks. Never connect a personal Drive account.
+- Review user-facing changes in English and Simplified Chinese. Keep repository documentation and development previews in English.
+- Preserve existing backup files and published [WebMCP calls](public/agent-integrations/setup.md#tool-contract) when changing the catalog. Check how an older client would interpret a new write.

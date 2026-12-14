@@ -1,19 +1,20 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
-import { dailyFeature } from '@/domain/preset'
-import { useSettingStore } from '@/stores/setting'
+import {computed, onBeforeUnmount, onMounted, ref} from 'vue'
+
+import {dailyFeature} from '@/domain/preset'
+import {useSettingStore} from '@/stores/setting'
 
 const settingStore = useSettingStore()
-const { t, bookmarkLabel } = settingStore
+const {t, bookmarkLabel} = settingStore
 const today = ref(new Date())
 const feature = computed(() => dailyFeature(today.value))
 let timer: number
 
 function updateDay() {
-  const now = new Date()
-  today.value = now
-  const nextMidnight = new Date(now).setHours(24, 0, 0, 0)
-  timer = window.setTimeout(updateDay, nextMidnight - now.getTime())
+    const now = new Date()
+    today.value = now
+    const nextMidnight = new Date(now).setHours(24, 0, 0, 0)
+    timer = window.setTimeout(updateDay, nextMidnight - now.getTime())
 }
 
 onMounted(updateDay)

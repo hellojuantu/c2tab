@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { computed, inject, ref, shallowRef, watch, watchEffect } from 'vue'
-import { loadedFaviconsKey } from '../loaded-favicons'
-import type { Site } from '@/types'
-import { faviconCandidates, faviconColor } from '@/utils/favicon'
-import { useSettingStore } from '@/stores/setting'
+import {computed, inject, ref, shallowRef, watch, watchEffect} from 'vue'
 
-const props = defineProps<{ site: Site }>()
+import {loadedFaviconsKey} from '../loaded-favicons'
+import type {Site} from '@/types'
+import {faviconCandidates, faviconColor} from '@/utils/favicon'
+import {useSettingStore} from '@/stores/setting'
+
+const props = defineProps<{site: Site}>()
 const settingStore = useSettingStore()
 const candidates = computed(() => faviconCandidates(props.site.url, props.site.favicon))
 const attempt = ref(0)
@@ -16,28 +17,30 @@ const initial = computed(() => Array.from(props.site.name.trim().toLocaleUpperCa
 const color = computed(() => props.site.bgColor || faviconColor(props.site.url || props.site.name))
 
 watch(candidates, () => {
-  attempt.value = 0
+    attempt.value = 0
 })
+
 watch(src, () => {
-  loaded.value = undefined
+    loaded.value = undefined
 })
 
 watchEffect((onCleanup) => {
-  const site = props.site
-  const image = loaded.value
-  if (image && gridIcons) {
-    gridIcons.set(site, image)
-    onCleanup(() => gridIcons.delete(site))
-  }
+    const site = props.site
+    const image = loaded.value
+    if (image && gridIcons) {
+        gridIcons.set(site, image)
+        onCleanup(() => gridIcons.delete(site))
+    }
 })
 
 function imageLoaded(event: Event) {
-  if (event.currentTarget instanceof HTMLImageElement && event.currentTarget.getAttribute('src') === src.value)
-    loaded.value = event.currentTarget
+    if (event.currentTarget instanceof HTMLImageElement && event.currentTarget.getAttribute('src') === src.value) {
+        loaded.value = event.currentTarget
+    }
 }
 
 function tryNext() {
-  attempt.value += 1
+    attempt.value += 1
 }
 </script>
 

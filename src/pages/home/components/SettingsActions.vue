@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { RouterLink } from 'vue-router'
-import { useSettingStore } from '@/stores/setting'
+import {RouterLink} from 'vue-router'
 
-const { t } = useSettingStore()
+import {useSettingStore} from '@/stores/setting'
+
+const {t} = useSettingStore()
 </script>
 
 <template>

@@ -1,19 +1,19 @@
-import type { Provider } from './launcher'
+import type {Provider} from './launcher'
 
 export type Language = 'zh-CN' | 'en'
 
 export interface Settings {
-  defaultProvider: Provider
-  locale: Language | 'auto'
-  theme: string
-  iconStyle: string
-  siteStyle: string
+    defaultProvider: Provider
+    locale: Language | 'auto'
+    theme: string
+    iconStyle: string
+    siteStyle: string
 }
 
 export interface Theme {
-  primaryC: string
-  primaryLightC: string
-  siteHoverC: string
-  bgC: string
-  mainBgC: string
+    primaryC: string
+    primaryLightC: string
+    siteHoverC: string
+    bgC: string
+    mainBgC: string
 }

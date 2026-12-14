@@ -1,38 +1,43 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
-import type { ReviewRow } from '@/domain/bookmark-review'
-import { useSettingStore } from '@/stores/setting'
+import {computed, ref, watch} from 'vue'
 
-const props = defineProps<{ changes: ReviewRow[]; emptyMessage: string; saving: boolean }>()
-defineEmits<{ (event: 'apply' | 'cancel'): void }>()
+import type {ReviewRow} from '@/domain/bookmark-review'
+import {useSettingStore} from '@/stores/setting'
 
-const { t } = useSettingStore()
+const props = defineProps<{changes: ReviewRow[]; emptyMessage: string; saving: boolean}>()
+defineEmits<{(event: 'apply' | 'cancel'): void}>()
+
+const {t} = useSettingStore()
 type Kind = ReviewRow['kind']
 const groups = computed(() => {
-  const byKind: Record<Kind, { label: string; icon: string; rows: ReviewRow[] }> = {
-    duplicate: { label: t('移除重复书签', 'Remove duplicate copies'), icon: 'i-carbon-copy', rows: [] },
-    folder: { label: t('新建文件夹', 'Create folders'), icon: 'i-carbon-folder', rows: [] },
-    add: { label: t('添加书签', 'Add bookmarks'), icon: 'i-carbon-bookmark', rows: [] },
-  }
-  for (const row of props.changes)
-    byKind[row.kind].rows.push(row)
-  return Object.values(byKind).flatMap(group => group.rows.length ? [{ ...group, kind: group.rows[0].kind }] : [])
+    const byKind: Record<Kind, {label: string; icon: string; rows: ReviewRow[]}> = {
+        duplicate: {label: t('移除重复书签', 'Remove duplicate copies'), icon: 'i-carbon-copy', rows: []},
+        folder: {label: t('新建文件夹', 'Create folders'), icon: 'i-carbon-folder', rows: []},
+        add: {label: t('添加书签', 'Add bookmarks'), icon: 'i-carbon-bookmark', rows: []},
+    }
+
+    for (const row of props.changes) {
+        byKind[row.kind].rows.push(row)
+    }
+
+    return Object.values(byKind).flatMap(group => group.rows.length ? [{...group, kind: group.rows[0].kind}] : [])
 })
+
 const expanded = ref<Kind>()
 const page = ref(0)
 const pageSize = 6
 watch(() => props.changes, () => {
-  expanded.value = undefined
-  page.value = 0
-}, { immediate: true })
+    expanded.value = undefined
+    page.value = 0
+}, {immediate: true})
 
 function detail(row: ReviewRow) {
-  return t(`位于 ${row.detail}`, `In ${row.detail}`)
+    return t(`位于 ${row.detail}`, `In ${row.detail}`)
 }
 
 function toggle(kind: Kind) {
-  expanded.value = expanded.value === kind ? undefined : kind
-  page.value = 0
+    expanded.value = expanded.value === kind ? undefined : kind
+    page.value = 0
 }
 </script>
 

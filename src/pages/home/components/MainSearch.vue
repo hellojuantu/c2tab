@@ -1,25 +1,27 @@
 <script setup lang="ts">
-import type { FunctionDirective } from 'vue'
-import { computed, inject, nextTick, onMounted, ref, watch } from 'vue'
-import { onClickOutside, useEventListener } from '@vueuse/core'
-import { loadedFaviconsKey } from '../loaded-favicons'
+import type {FunctionDirective} from 'vue'
+import {computed, inject, nextTick, onMounted, ref, watch} from 'vue'
+import {onClickOutside, useEventListener} from '@vueuse/core'
+
+import {loadedFaviconsKey} from '../loaded-favicons'
 import AppSelect from '@/components/AppSelect.vue'
-import { searchBookmarks } from '@/domain/bookmark-search'
-import { destinationUrl, destinations, parseLauncherQuery, providerOptions } from '@/domain/search-launcher'
-import { bundledFaviconFiles } from '@/utils/bundled-favicons.js'
-import { siteHost } from '@/utils/favicon'
-import { loadGoogleSuggestions } from '@/utils/google-autocomplete'
-import { useSettingStore } from '@/stores/setting'
-import { useSiteStore } from '@/stores/site'
+import {searchBookmarks} from '@/domain/bookmark-search'
+import {destinationUrl, destinations, parseLauncherQuery, providerOptions} from '@/domain/search-launcher'
+import {bundledFaviconFiles} from '@/utils/bundled-favicons.js'
+import {siteHost} from '@/utils/favicon'
+import {loadGoogleSuggestions} from '@/utils/google-autocomplete'
+import {useSettingStore} from '@/stores/setting'
+import {useSiteStore} from '@/stores/site'
 
 const emit = defineEmits<{
-  (event: 'addBookmark', url: string): void
-  (event: 'openSettings'): void
+    (event: 'addBookmark', url: string): void
+    (event: 'openSettings'): void
 }>()
+
 const settings = useSettingStore()
 const sites = useSiteStore()
 const gridIcons = inject(loadedFaviconsKey)
-const { t } = settings
+const {t} = settings
 const searchPanel = ref<HTMLElement>()
 const input = ref<HTMLInputElement>()
 const suggestionList = ref<HTMLUListElement>()
@@ -30,224 +32,292 @@ const keyboardIndex = ref<number>()
 const provider = ref(settings.settings.defaultProvider)
 const platform = computed(() => destinations[provider.value])
 const platformIcon = computed(() => {
-  const host = siteHost(platform.value.home)
-  return host ? bundledFaviconFiles.get(host) : undefined
+    const host = siteHost(platform.value.home)
+    return host ? bundledFaviconFiles.get(host) : undefined
 })
-const placeholder = computed(() => provider.value === 'google'
-  ? t('用 Google 搜索', 'Search Google')
-  : t(`问 ${platform.value.label}`, `Ask ${platform.value.label}`))
+
+const placeholder = computed(() => {
+    if (provider.value === 'google') {
+        return t('用 Google 搜索', 'Search Google')
+    }
+
+    return t(`问 ${platform.value.label}`, `Ask ${platform.value.label}`)
+})
+
 const parsed = computed(() => parseLauncherQuery(query.value))
 const autocompleteTerm = computed(() => {
-  if (!active.value || composing.value)
-    return undefined
+    if (!active.value || composing.value) {
+        return undefined
+    }
 
-  const search = parsed.value
-  if (search.kind === 'text' && search.term && search.term.length <= 200
-    && !search.term.includes('@') && !/(?:\b[a-z][a-z\d+.-]*:\/\/|\bwww\.|\b(?:[\w-]+\.)+[a-z]{2,}(?::\d+)?[/?#])/i.test(search.term))
-    return search.term
-  return undefined
+    const search = parsed.value
+    if (search.kind === 'text' && search.term && search.term.length <= 200
+    && !search.term.includes('@') && !/(?:\b[a-z][a-z\d+.-]*:\/\/|\bwww\.|\b(?:[\w-]+\.)+[a-z]{2,}(?::\d+)?[/?#])/i.test(search.term)) {
+        return search.term
+    }
+
+    return undefined
 })
+
 const googleSuggestions = ref<string[]>([])
 
 watch(autocompleteTerm, (term, _, onCleanup) => {
-  googleSuggestions.value = []
-  if (!term)
-    return
+    googleSuggestions.value = []
+    if (!term) {
+        return
+    }
 
-  const controller = new AbortController()
-  const timer = window.setTimeout(async () => {
-    const suggestions = await loadGoogleSuggestions(term, navigator.language, controller.signal)
-    if (controller.signal.aborted)
-      return
-    googleSuggestions.value = suggestions
-    nextTick(() => suggestionList.value?.scrollTo(0, 0))
-  }, 200)
-  onCleanup(() => {
-    window.clearTimeout(timer)
-    controller.abort()
-  })
-}, { flush: 'sync' })
+    const controller = new AbortController()
+    const timer = window.setTimeout(async () => {
+        const suggestions = await loadGoogleSuggestions(term, navigator.language, controller.signal)
+        if (controller.signal.aborted) {
+            return
+        }
+
+        googleSuggestions.value = suggestions
+        nextTick(() => suggestionList.value?.scrollTo(0, 0))
+    }, 200)
+
+    onCleanup(() => {
+        window.clearTimeout(timer)
+        controller.abort()
+    })
+}, {flush: 'sync'})
 
 type Option =
-  | { kind: 'query'; label: string }
-  | { kind: 'bookmark'; label: string; url: string; detail: string; icon?: string | HTMLImageElement }
-  | { kind: 'addBookmark'; label: string; detail: string; url: string }
-  | { kind: 'openSettings'; label: string; detail: string }
+  | {kind: 'query'; label: string}
+  | {kind: 'bookmark'; label: string; url: string; detail: string; icon?: string | HTMLImageElement}
+  | {kind: 'addBookmark'; label: string; detail: string; url: string}
+  | {kind: 'openSettings'; label: string; detail: string}
 
 const options = computed<Option[]>(() => {
-  if (!active.value || composing.value || !query.value.trim())
-    return []
+    if (!active.value || composing.value || !query.value.trim()) {
+        return []
+    }
 
-  const search = parsed.value
-  if (search.kind === 'bookmarks') {
-    return searchBookmarks(sites.visibleData, search.term, settings.locale).map(({ site, category, group, href }) => {
-      const host = siteHost(href)
-      const bundled = host ? bundledFaviconFiles.get(host) : undefined
-      const loaded = gridIcons?.get(site)
-      return {
-        kind: 'bookmark',
-        label: settings.bookmarkLabel(site),
-        url: href,
-        detail: [settings.bookmarkLabel(category), settings.bookmarkLabel(group), host].filter(Boolean).join(' · '),
-        icon: (loaded && loaded.getAttribute('src') !== bundled) ? loaded : bundled,
-      }
-    })
-  }
-  if (search.kind === 'actions') {
-    return search.names.map(name => name === 'add'
-      ? { kind: 'addBookmark', label: '/add', detail: t('添加书签', 'Add a bookmark'), url: search.argument }
-      : { kind: 'openSettings', label: '/settings', detail: t('打开偏好设置', 'Open preferences') })
-  }
-  return autocompleteTerm.value
-    ? googleSuggestions.value.map(label => ({ kind: 'query', label }))
-    : []
+    const search = parsed.value
+    if (search.kind === 'bookmarks') {
+        return searchBookmarks(sites.visibleData, search.term, settings.locale).map(({site, category, group, href}) => {
+            const host = siteHost(href)
+            const bundled = host ? bundledFaviconFiles.get(host) : undefined
+            const loaded = gridIcons?.get(site)
+            const useGridIcon = loaded && loaded.getAttribute('src') !== bundled
+            return {
+                kind: 'bookmark',
+                label: settings.bookmarkLabel(site),
+                url: href,
+                detail: [settings.bookmarkLabel(category), settings.bookmarkLabel(group), host].filter(Boolean).join(' · '),
+                icon: useGridIcon ? loaded : bundled,
+            }
+        })
+    }
+
+    if (search.kind === 'actions') {
+        return search.names.map(name => {
+            if (name === 'add') {
+                return {kind: 'addBookmark', label: '/add', detail: t('添加书签', 'Add a bookmark'), url: search.argument}
+            }
+
+            return {kind: 'openSettings', label: '/settings', detail: t('打开偏好设置', 'Open preferences')}
+        })
+    }
+
+    if (!autocompleteTerm.value) {
+        return []
+    }
+
+    return googleSuggestions.value.map(label => ({kind: 'query', label}))
 })
+
 // Draw the grid's decoded image so a local search cannot cause a remote request.
-const vGridIcon: FunctionDirective<HTMLCanvasElement, HTMLImageElement> = (canvas, { value: image, oldValue }) => {
-  if (image === oldValue)
-    return
-  // Let the grid repaint SVGs for the new color scheme before copying them.
-  requestAnimationFrame(() => requestAnimationFrame(() => {
-    if (!canvas.isConnected)
-      return
-    const scale = (18 * window.devicePixelRatio) / Math.max(image.naturalWidth, image.naturalHeight)
-    canvas.width = Math.max(1, Math.round(image.naturalWidth * scale))
-    canvas.height = Math.max(1, Math.round(image.naturalHeight * scale))
-    canvas.getContext('2d')?.drawImage(image, 0, 0, canvas.width, canvas.height)
-  }))
+const vGridIcon: FunctionDirective<HTMLCanvasElement, HTMLImageElement> = (canvas, {value: image, oldValue}) => {
+    if (image === oldValue) {
+        return
+    }
+
+    // Let the grid repaint SVGs for the new color scheme before copying them.
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+        if (!canvas.isConnected) {
+            return
+        }
+
+        const scale = (18 * window.devicePixelRatio) / Math.max(image.naturalWidth, image.naturalHeight)
+        canvas.width = Math.max(1, Math.round(image.naturalWidth * scale))
+        canvas.height = Math.max(1, Math.round(image.naturalHeight * scale))
+        canvas.getContext('2d')?.drawImage(image, 0, 0, canvas.width, canvas.height)
+    }))
 }
 
 const firstIndex = computed(() => parsed.value.kind === 'bookmarks' ? 0 : -1)
 const selectedIndex = computed(() => keyboardIndex.value ?? firstIndex.value)
 const selected = computed(() => options.value[selectedIndex.value])
 const submitLabel = computed(() => {
-  const search = parsed.value
-  const option = selected.value
-  if (option?.kind === 'bookmark')
-    return t(`打开 ${option.label}`, `Open ${option.label}`)
-  if (option)
-    return option.label
-  if (search.kind === 'actions' && options.value.length === 1)
-    return options.value[0].label
-  if (search.kind !== 'text')
-    return t('搜索', 'Search')
-  return search.term ? placeholder.value : t(`打开 ${platform.value.label}`, `Open ${platform.value.label}`)
+    const search = parsed.value
+    const option = selected.value
+    if (option?.kind === 'bookmark') {
+        return t(`打开 ${option.label}`, `Open ${option.label}`)
+    }
+
+    if (option) {
+        return option.label
+    }
+
+    if (search.kind === 'actions' && options.value.length === 1) {
+        return options.value[0].label
+    }
+
+    if (search.kind !== 'text') {
+        return t('搜索', 'Search')
+    }
+
+    if (search.term) {
+        return placeholder.value
+    }
+
+    return t(`打开 ${platform.value.label}`, `Open ${platform.value.label}`)
 })
+
 const hint = computed(() => {
-  if (!active.value || composing.value || options.value.length)
+    if (!active.value || composing.value || options.value.length) {
+        return ''
+    }
+
+    const search = parsed.value
+    if (search.kind === 'bookmarks') {
+        return t('没有找到匹配的书签。', 'No matching bookmarks.')
+    }
+
+    if (search.kind === 'unknownAction') {
+        return t('没有这个操作。输入 / 查看操作。', 'Unknown action. Type / to see actions.')
+    }
+
     return ''
-  const search = parsed.value
-  if (search.kind === 'bookmarks')
-    return t('没有找到匹配的书签。', 'No matching bookmarks.')
-  if (search.kind === 'unknownAction')
-    return t('没有这个操作。输入 / 查看操作。', 'Unknown action. Type / to see actions.')
-  return ''
 })
 
 watch([query, provider, active, composing], () => {
-  keyboardIndex.value = undefined
-  if (active.value && parsed.value.kind === 'bookmarks')
-    nextTick(() => suggestionList.value?.scrollTo(0, 0))
-}, { flush: 'sync' })
+    keyboardIndex.value = undefined
+    if (active.value && parsed.value.kind === 'bookmarks') {
+        nextTick(() => suggestionList.value?.scrollTo(0, 0))
+    }
+}, {flush: 'sync'})
 
 function onInput() {
-  const field = input.value
-  if (!field)
-    return
-  query.value = field.value
-  active.value = true
+    const field = input.value
+    if (!field) {
+        return
+    }
+
+    query.value = field.value
+    active.value = true
 }
 
 function dismiss() {
-  active.value = false
+    active.value = false
 }
 
-function open(url: string, { withoutReferrer = false } = {}) {
-  dismiss()
-  input.value?.blur()
-  if (withoutReferrer) {
-    const link = document.createElement('a')
-    link.href = url
-    link.rel = 'noreferrer'
-    link.click()
-  }
-  else {
-    window.location.assign(url)
-  }
+function open(url: string, {withoutReferrer = false} = {}) {
+    dismiss()
+    input.value?.blur()
+    if (withoutReferrer) {
+        const link = document.createElement('a')
+        link.href = url
+        link.rel = 'noreferrer'
+        link.click()
+    } else {
+        window.location.assign(url)
+    }
 }
 
 function choose(option: Option) {
-  if (option.kind === 'query') {
-    open(destinationUrl(provider.value, option.label))
-  }
-  else if (option.kind === 'bookmark') {
-    open(option.url, { withoutReferrer: true })
-  }
-  else {
-    query.value = ''
-    dismiss()
-    input.value?.blur()
-    if (option.kind === 'addBookmark')
-      emit('addBookmark', option.url)
-    else
-      emit('openSettings')
-  }
+    if (option.kind === 'query') {
+        open(destinationUrl(provider.value, option.label))
+    } else if (option.kind === 'bookmark') {
+        open(option.url, {withoutReferrer: true})
+    } else {
+        query.value = ''
+        dismiss()
+        input.value?.blur()
+        if (option.kind === 'addBookmark') {
+            emit('addBookmark', option.url)
+        } else {
+            emit('openSettings')
+        }
+    }
 }
 
 function submit() {
-  if (composing.value)
-    return
-  if (selected.value) {
-    choose(selected.value)
-    return
-  }
-  const search = parsed.value
-  if (search.kind === 'unknownAction')
-    return
-  if (search.kind === 'bookmarks') {
-    active.value = true
-    return
-  }
-  if (search.kind === 'actions') {
-    active.value = true
-    if (options.value.length === 1)
-      choose(options.value[0])
-    return
-  }
-  open(search.term ? destinationUrl(provider.value, search.term) : platform.value.home)
+    if (composing.value) {
+        return
+    }
+
+    if (selected.value) {
+        choose(selected.value)
+        return
+    }
+
+    const search = parsed.value
+    if (search.kind === 'unknownAction') {
+        return
+    }
+
+    if (search.kind === 'bookmarks') {
+        active.value = true
+        return
+    }
+
+    if (search.kind === 'actions') {
+        active.value = true
+        if (options.value.length === 1) {
+            choose(options.value[0])
+        }
+
+        return
+    }
+
+    open(search.term ? destinationUrl(provider.value, search.term) : platform.value.home)
 }
 
 function navigate(event: KeyboardEvent, step: number) {
-  if (event.isComposing)
-    return
-  active.value = true
-  if (!options.value.length)
-    return
-  event.preventDefault()
-  const first = firstIndex.value
-  const count = options.value.length - first
-  keyboardIndex.value = first + (selectedIndex.value - first + step + count) % count
-  nextTick(() => document.getElementById(`web-option-${selectedIndex.value}`)?.scrollIntoView({ block: 'nearest' }))
+    if (event.isComposing) {
+        return
+    }
+
+    active.value = true
+    if (!options.value.length) {
+        return
+    }
+
+    event.preventDefault()
+    const first = firstIndex.value
+    const count = options.value.length - first
+    keyboardIndex.value = first + (selectedIndex.value - first + step + count) % count
+    nextTick(() => document.getElementById(`web-option-${selectedIndex.value}`)?.scrollIntoView({block: 'nearest'}))
 }
 
 onMounted(() => {
-  onClickOutside(searchPanel, dismiss)
+    onClickOutside(searchPanel, dismiss)
 })
 
 useEventListener('keydown', (event: KeyboardEvent) => {
-  if (event.isComposing || event.repeat || event.defaultPrevented)
-    return
-  const target = event.target
-  if (target instanceof HTMLElement && (target.isContentEditable || target.closest('input, textarea, select, [role="textbox"]')))
-    return
-  const focusShortcut = event.key.toLowerCase() === 'k' && (event.ctrlKey || event.metaKey) && !event.shiftKey && !event.altKey
-  if (focusShortcut || (event.key === '/' && !event.ctrlKey && !event.metaKey && !event.altKey)) {
-    event.preventDefault()
-    if (event.key === '/' && !query.value.trim())
-      query.value = '/'
-    active.value = true
-    input.value?.focus()
-  }
+    if (event.isComposing || event.repeat || event.defaultPrevented) {
+        return
+    }
+
+    const target = event.target
+    if (target instanceof HTMLElement && (target.isContentEditable || target.closest('input, textarea, select, [role="textbox"]'))) {
+        return
+    }
+
+    const focusShortcut = event.key.toLowerCase() === 'k' && (event.ctrlKey || event.metaKey) && !event.shiftKey && !event.altKey
+    if (focusShortcut || (event.key === '/' && !event.ctrlKey && !event.metaKey && !event.altKey)) {
+        event.preventDefault()
+        if (event.key === '/' && !query.value.trim()) {
+            query.value = '/'
+        }
+
+        active.value = true
+        input.value?.focus()
+    }
 })
 </script>
 

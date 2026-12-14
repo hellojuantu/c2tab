@@ -1,17 +1,19 @@
 <script setup lang="ts">
-import { useId } from 'vue'
-import { NButton, NModal } from 'naive-ui'
-import { useSettingStore } from '@/stores/setting'
+import {useId} from 'vue'
+import {NButton, NModal} from 'naive-ui'
 
-const { returnFocusTo } = defineProps<{
-  show: boolean
-  title: string
-  confirmLabel: string
-  busy: boolean
-  returnFocusTo?: HTMLButtonElement
+import {useSettingStore} from '@/stores/setting'
+
+const {returnFocusTo} = defineProps<{
+    show: boolean
+    title: string
+    confirmLabel: string
+    busy: boolean
+    returnFocusTo?: HTMLButtonElement
 }>()
-const emit = defineEmits<{ cancel: []; confirm: [] }>()
-const { t } = useSettingStore()
+
+const emit = defineEmits<{cancel: []; confirm: []}>()
+const {t} = useSettingStore()
 const descriptionId = useId()
 </script>
 

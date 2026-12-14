@@ -1,77 +1,78 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, shallowRef } from 'vue'
-import { onBeforeRouteUpdate, useRouter } from 'vue-router'
-import { useMessage } from 'naive-ui'
-import { syncChangeNotice } from '../drive-messages'
+import {computed, onBeforeUnmount, ref, shallowRef} from 'vue'
+import {onBeforeRouteUpdate, useRouter} from 'vue-router'
+import {useMessage} from 'naive-ui'
+
+import {syncChangeNotice} from '../drive-messages'
 import SettingSelection from './SettingSelection.vue'
 import AiConnections from './AiConnections.vue'
 import ConfirmationDialog from './ConfirmationDialog.vue'
 import BackupSettings from './BackupSettings.vue'
 import SettingsActions from './SettingsActions.vue'
 import SettingsContextAction from './SettingsContextAction.vue'
-import { providerOptions } from '@/domain/search-launcher'
-import { appearanceChoices, iconChoices, languageChoices, normalizeSettings, themeChoices } from '@/domain/settings'
-import type { SettingChoice } from '@/domain/settings'
-import type { Settings } from '@/types'
-import { useSettingStore } from '@/stores/setting'
-import { useSiteStore } from '@/stores/site'
+import {providerOptions} from '@/domain/search-launcher'
+import {appearanceChoices, iconChoices, languageChoices, normalizeSettings, themeChoices} from '@/domain/settings'
+import type {SettingChoice} from '@/domain/settings'
+import type {Settings} from '@/types'
+import {useSettingStore} from '@/stores/setting'
+import {useSiteStore} from '@/stores/site'
 
 const settingStore = useSettingStore()
 const siteStore = useSiteStore()
-const { t } = settingStore
+const {t} = settingStore
 const router = useRouter()
 const message = useMessage()
 const restoring = ref(false)
 const confirmingRestore = ref(false)
 let active = true
 onBeforeUnmount(() => {
-  active = false
+    active = false
 })
+
 const pending = shallowRef<Partial<Settings>[]>([])
 const preferences = computed(() => Object.assign({}, settingStore.settings, ...pending.value) as Settings)
 let lastSave = Promise.resolve()
 
 function save(changes: Partial<Settings>) {
-  pending.value = [...pending.value, changes]
-  lastSave = lastSave.then(async () => {
-    try {
-      await siteStore.savePreferences(changes)
-    }
-    catch {
-      message.error(t('无法在此浏览器中保存偏好设置。', 'Your browser could not save these preferences.'))
-    }
-    finally {
-      pending.value = pending.value.slice(1)
-    }
-  })
+    pending.value = [...pending.value, changes]
+    lastSave = lastSave.then(async () => {
+        try {
+            await siteStore.savePreferences(changes)
+        } catch {
+            message.error(t('无法在此浏览器中保存偏好设置。', 'Your browser could not save these preferences.'))
+        } finally {
+            pending.value = pending.value.slice(1)
+        }
+    })
 }
 
 // Home and the bookmark editor initialize from the committed preferences.
 onBeforeRouteUpdate(() => lastSave)
 
 async function restoreDefaults() {
-  if (restoring.value)
-    return
-  restoring.value = true
-  try {
-    await lastSave
-    await siteStore.restoreSavedState(undefined, normalizeSettings())
-    if (active) {
-      message.success(t('已恢复默认设置。', 'Defaults restored.'))
-      await router.push('/')
+    if (restoring.value) {
+        return
     }
-  }
-  catch {
-    if (active)
-      message.error(t('无法在此浏览器中恢复默认设置。', 'This browser could not restore the defaults.'))
-  }
-  finally {
-    restoring.value = false
-  }
+
+    restoring.value = true
+    try {
+        await lastSave
+        await siteStore.restoreSavedState(undefined, normalizeSettings())
+        if (active) {
+            message.success(t('已恢复默认设置。', 'Defaults restored.'))
+            await router.push('/')
+        }
+    } catch {
+        if (active) {
+            message.error(t('无法在此浏览器中恢复默认设置。', 'This browser could not restore the defaults.'))
+        }
+    } finally {
+        restoring.value = false
+    }
 }
 
 function choices<Value extends string>(items: readonly SettingChoice<Value>[]) {
-  return items.map(item => ({ label: t(item.zh, item.en), value: item.value }))
+    return items.map(item => ({label: t(item.zh, item.en), value: item.value}))
 }
 </script>
 

@@ -1,7 +1,7 @@
 export {}
 
 declare module 'vue' {
-  interface HTMLAttributes {
-    [key: string]: unknown
-  }
+    interface HTMLAttributes {
+        [key: string]: unknown
+    }
 }
