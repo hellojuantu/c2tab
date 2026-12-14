@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { RouterLink } from 'vue-router'
-import type { RouteLocationRaw } from 'vue-router'
+import {RouterLink} from 'vue-router'
+import type {RouteLocationRaw} from 'vue-router'
 
-defineProps<{ to?: RouteLocationRaw }>()
+defineProps<{to?: RouteLocationRaw}>()
 </script>
 
 <template>

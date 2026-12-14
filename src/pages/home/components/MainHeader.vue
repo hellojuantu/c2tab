@@ -1,67 +1,80 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
-import { NPopover, NTooltip } from 'naive-ui'
-import { RouterLink } from 'vue-router'
-import { driveProblems, lastCloudUpdateLabel } from '../drive-messages'
-import { useDriveBackupStore } from '@/stores/drive-backup'
-import { useSettingStore } from '@/stores/setting'
-import { driveConfigured } from '@/utils/google-drive'
+import {computed, ref} from 'vue'
+import {NPopover, NTooltip} from 'naive-ui'
+import {RouterLink} from 'vue-router'
+
+import {driveProblems, lastCloudUpdateLabel} from '../drive-messages'
+import {useDriveBackupStore} from '@/stores/drive-backup'
+import {useSettingStore} from '@/stores/setting'
+import {driveConfigured} from '@/utils/google-drive'
 
 const settingStore = useSettingStore()
-const { t } = settingStore
+const {t} = settingStore
 const drive = useDriveBackupStore()
 const showDetails = ref(false)
 const showTooltip = ref(false)
 const statusButton = ref<HTMLButtonElement>()
 const connectLabel = computed(() => t('连接 Google Drive', 'Connect Google Drive'))
 const status = computed(() => {
-  switch (drive.phase) {
-    case 'connected': return t('已同步', 'Synced')
-    case 'connecting': return t('正在检查同步状态', 'Checking sync')
-    case 'saving': return t('正在同步', 'Syncing')
-    case 'retry': return t('同步失败', 'Sync failed')
-    case 'paused':
-    case 'reconnect': return t('同步已暂停', 'Sync paused')
-    default: return settingStore.driveUsed ? t('同步已暂停', 'Sync paused') : ''
-  }
+    switch (drive.phase) {
+        case 'connected': return t('已同步', 'Synced')
+        case 'connecting': return t('正在检查同步状态', 'Checking sync')
+        case 'saving': return t('正在同步', 'Syncing')
+        case 'retry': return t('同步失败', 'Sync failed')
+        case 'paused':
+        case 'reconnect': return t('同步已暂停', 'Sync paused')
+        default: return settingStore.driveUsed ? t('同步已暂停', 'Sync paused') : ''
+    }
 })
+
 const cloudLabel = computed(() => status.value || connectLabel.value)
 const problemText = computed(() => drive.problem ? t(...driveProblems[drive.problem]) : undefined)
 const hoverStatus = computed(() => problemText.value ? `${cloudLabel.value} · ${problemText.value}` : cloudLabel.value)
 
 function showPointerTooltip(event: PointerEvent) {
-  if (event.pointerType === 'mouse' || event.pointerType === 'pen')
-    showTooltip.value = true
+    if (event.pointerType === 'mouse' || event.pointerType === 'pen') {
+        showTooltip.value = true
+    }
 }
 
 function showFocusTooltip(event: FocusEvent) {
-  if (event.currentTarget instanceof HTMLElement && event.currentTarget.matches(':focus-visible'))
-    showTooltip.value = true
+    if (event.currentTarget instanceof HTMLElement && event.currentTarget.matches(':focus-visible')) {
+        showTooltip.value = true
+    }
 }
 
 function handleCloudClick() {
-  showTooltip.value = false
-  if (!status.value)
-    return drive.connect('interactive', { fromHome: true })
+    showTooltip.value = false
+    if (!status.value) {
+        return drive.connect('interactive', {fromHome: true})
+    }
 }
 
 function closeDetails() {
-  showDetails.value = false
-  statusButton.value?.focus()
-  showTooltip.value = false
+    showDetails.value = false
+    statusButton.value?.focus()
+    showTooltip.value = false
 }
+
 function reconnect() {
-  closeDetails()
-  return drive.connect('interactive', { fromHome: true })
+    closeDetails()
+    return drive.connect('interactive', {fromHome: true})
 }
+
 const syncAction = computed(() => {
-  if (drive.phase === 'connected')
-    return { label: t('暂停同步', 'Pause syncing'), run: drive.pause }
-  if (drive.phase === 'retry')
-    return { label: t('重试', 'Retry'), run: reconnect }
-  if (drive.phase === 'paused' || drive.phase === 'reconnect' || (drive.phase === 'disconnected' && settingStore.driveUsed))
-    return { label: t('恢复同步', 'Resume syncing'), run: reconnect }
-  return undefined
+    if (drive.phase === 'connected') {
+        return {label: t('暂停同步', 'Pause syncing'), run: drive.pause}
+    }
+
+    if (drive.phase === 'retry') {
+        return {label: t('重试', 'Retry'), run: reconnect}
+    }
+
+    if (drive.phase === 'paused' || drive.phase === 'reconnect' || (drive.phase === 'disconnected' && settingStore.driveUsed)) {
+        return {label: t('恢复同步', 'Resume syncing'), run: reconnect}
+    }
+
+    return undefined
 })
 </script>
 

@@ -1,21 +1,21 @@
 export interface Site {
-  id: number
-  name: string
-  enName?: string
-  url: string
-  tags?: string[]
-  favicon?: string
-  bgColor?: string
+    id: number
+    name: string
+    enName?: string
+    url: string
+    tags?: string[]
+    favicon?: string
+    bgColor?: string
 }
 export interface Group {
-  id: number
-  name: string
-  enName?: string
-  siteList: Site[]
+    id: number
+    name: string
+    enName?: string
+    siteList: Site[]
 }
 export interface Category {
-  id: number
-  name: string
-  enName?: string
-  groupList: Group[]
+    id: number
+    name: string
+    enName?: string
+    groupList: Group[]
 }

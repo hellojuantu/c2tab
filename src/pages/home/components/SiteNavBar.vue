@@ -1,25 +1,27 @@
 <script setup lang="ts">
 import CatalogList from './CatalogList.vue'
-import type { Category } from '@/types'
-import { useModalStore } from '@/stores/modal'
-import { useSettingStore } from '@/stores/setting'
-import { useSiteStore } from '@/stores/site'
+import type {Category} from '@/types'
+import {useModalStore} from '@/stores/modal'
+import {useSettingStore} from '@/stores/setting'
+import {useSiteStore} from '@/stores/site'
 
 const modalStore = useModalStore()
 const siteStore = useSiteStore()
 const settingStore = useSettingStore()
-const { t, bookmarkLabel } = settingStore
+const {t, bookmarkLabel} = settingStore
 
 function handleCateClick(cateIndex: number) {
-  if (settingStore.isEditingBookmarks && siteStore.cateIndex === cateIndex)
-    modalStore.showModal('update', 'cate')
-  else
-    siteStore.setCateIndex(cateIndex)
+    if (settingStore.isEditingBookmarks && siteStore.cateIndex === cateIndex) {
+        modalStore.showModal('update', 'cate')
+    } else {
+        siteStore.setCateIndex(cateIndex)
+    }
 }
 
-function handleDragEnd(event: { newIndex?: number }) {
-  if (event.newIndex !== undefined)
-    siteStore.setCateIndex(event.newIndex)
+function handleDragEnd(event: {newIndex?: number}) {
+    if (event.newIndex !== undefined) {
+        siteStore.setCateIndex(event.newIndex)
+    }
 }
 </script>
 

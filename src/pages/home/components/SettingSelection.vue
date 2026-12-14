@@ -2,12 +2,12 @@
 import AppSelect from '@/components/AppSelect.vue'
 
 defineProps<{
-  title: string
-  options: readonly { label: string; value: T }[]
-  modelValue: T
+    title: string
+    options: readonly {label: string; value: T}[]
+    modelValue: T
 }>()
 
-const emit = defineEmits<{ (event: 'update:modelValue', value: T): void }>()
+const emit = defineEmits<{(event: 'update:modelValue', value: T): void}>()
 </script>
 
 <template>

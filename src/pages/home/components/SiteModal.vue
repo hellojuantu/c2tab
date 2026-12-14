@@ -1,15 +1,16 @@
 <script setup lang="ts">
-import { NButton, NInput, NModal } from 'naive-ui'
-import { useModalStore } from '@/stores/modal'
-import { useSettingStore } from '@/stores/setting'
+import {NButton, NInput, NModal} from 'naive-ui'
+
+import {useModalStore} from '@/stores/modal'
+import {useSettingStore} from '@/stores/setting'
 
 const modalStore = useModalStore()
-const { t } = useSettingStore()
+const {t} = useSettingStore()
 function submitOnEnter(event: KeyboardEvent) {
-  if (!event.isComposing && event.keyCode !== 229) {
-    event.preventDefault()
-    modalStore.handleCommit()
-  }
+    if (!event.isComposing && event.keyCode !== 229) {
+        event.preventDefault()
+        modalStore.handleCommit()
+    }
 }
 </script>
 

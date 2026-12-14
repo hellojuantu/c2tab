@@ -1,114 +1,125 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
-import { MAX_BOOKMARK_FILE_BYTES, parseBrowserBookmarks } from '../bookmark-import'
+import {computed, nextTick, onBeforeUnmount, ref, shallowRef, watch} from 'vue'
+
+import {MAX_BOOKMARK_FILE_BYTES, parseBrowserBookmarks} from '../bookmark-import'
 import BookmarkReviewPanel from './BookmarkReviewPanel.vue'
-import { previewDuplicates, previewImport } from '@/domain/bookmark-review'
-import type { BookmarkReview } from '@/domain/bookmark-review'
-import { useSettingStore } from '@/stores/setting'
-import { useSiteStore } from '@/stores/site'
+import {previewDuplicates, previewImport} from '@/domain/bookmark-review'
+import type {BookmarkReview} from '@/domain/bookmark-review'
+import {useSettingStore} from '@/stores/setting'
+import {useSiteStore} from '@/stores/site'
 
 const settings = useSettingStore()
 const sites = useSiteStore()
-const { t, bookmarkLabel } = settings
+const {t, bookmarkLabel} = settings
 const base = computed(() => sites.visibleData)
 const fileInput = ref<HTMLInputElement>()
 const review = shallowRef<BookmarkReview>()
 const source = ref<'import' | 'duplicates'>('import')
 const reviewTitle = computed(() => ({
-  import: t('审阅导入', 'Review import'),
-  duplicates: t('重复书签', 'Duplicate bookmarks'),
+    import: t('审阅导入', 'Review import'),
+    duplicates: t('重复书签', 'Duplicate bookmarks'),
 })[source.value])
+
 const emptyMessage = computed(() => ({
-  import: t('没有要导入的新书签或文件夹。', 'No new bookmarks or folders to import.'),
-  duplicates: t('同一文件夹内没有完全相同的书签。', 'No exact duplicates in the same folder.'),
+    import: t('没有要导入的新书签或文件夹。', 'No new bookmarks or folders to import.'),
+    duplicates: t('同一文件夹内没有完全相同的书签。', 'No exact duplicates in the same folder.'),
 })[source.value])
+
 const importButton = ref<HTMLButtonElement>()
 const duplicatesButton = ref<HTMLButtonElement>()
 const titleElement = ref<HTMLHeadingElement>()
 const bookmarkCount = computed(() => base.value.reduce((total, category) =>
-  total + category.groupList.reduce((count, group) => count + group.siteList.length, 0), 0))
+    total + category.groupList.reduce((count, group) => count + group.siteList.length, 0), 0))
+
 const status = ref('')
 const pending = ref(false)
 let generation = 0
 
 function reset() {
-  generation++
-  review.value = undefined
-  pending.value = false
-  status.value = ''
+    generation++
+    review.value = undefined
+    pending.value = false
+    status.value = ''
 }
 
-watch([base, () => settings.locale], reset, { flush: 'sync' })
+watch([base, () => settings.locale], reset, {flush: 'sync'})
 onBeforeUnmount(reset)
 
 function begin(next: typeof source.value) {
-  reset()
-  source.value = next
-  return generation
+    reset()
+    source.value = next
+    return generation
 }
 
 async function importHtml() {
-  const input = fileInput.value
-  const file = input?.files?.[0]
-  if (!input || !file)
-    return
-  input.value = ''
-  const request = begin('import')
-  if (file.size > MAX_BOOKMARK_FILE_BYTES) {
-    status.value = t('请选择不超过 8 MiB 的文件。', 'Choose a file of 8 MiB or less.')
-    return
-  }
-  pending.value = true
-  try {
-    const html = await file.text()
-    if (request !== generation)
-      return
-    const { folders, skipped } = parseBrowserBookmarks(html)
-    review.value = previewImport(base.value, folders, bookmarkLabel)
-    if (skipped)
-      status.value = t(`已跳过 ${skipped} 个非网页链接。`, `Skipped ${skipped} link${skipped === 1 ? '' : 's'} without a valid HTTP or HTTPS address.`)
-  }
-  catch {
-    status.value = t('无法导入。请使用浏览器导出的 HTML，最多 20,000 个书签、5,000 个文件夹和 48 层目录。', 'Choose a browser bookmark HTML export with up to 20,000 links, 5,000 folders and 48 folder levels.')
-  }
-  finally {
-    if (request === generation)
-      pending.value = false
-  }
+    const input = fileInput.value
+    const file = input?.files?.[0]
+    if (!input || !file) {
+        return
+    }
+
+    input.value = ''
+    const request = begin('import')
+    if (file.size > MAX_BOOKMARK_FILE_BYTES) {
+        status.value = t('请选择不超过 8 MiB 的文件。', 'Choose a file of 8 MiB or less.')
+        return
+    }
+
+    pending.value = true
+    try {
+        const html = await file.text()
+        if (request !== generation) {
+            return
+        }
+
+        const {folders, skipped} = parseBrowserBookmarks(html)
+        review.value = previewImport(base.value, folders, bookmarkLabel)
+        if (skipped) {
+            status.value = t(`已跳过 ${skipped} 个非网页链接。`, `Skipped ${skipped} link${skipped === 1 ? '' : 's'} without a valid HTTP or HTTPS address.`)
+        }
+    } catch {
+        status.value = t('无法导入。请使用浏览器导出的 HTML，最多 20,000 个书签、5,000 个文件夹和 48 层目录。', 'Choose a browser bookmark HTML export with up to 20,000 links, 5,000 folders and 48 folder levels.')
+    } finally {
+        if (request === generation) {
+            pending.value = false
+        }
+    }
 }
 
 function findDuplicates() {
-  begin('duplicates')
-  review.value = previewDuplicates(base.value, bookmarkLabel)
+    begin('duplicates')
+    review.value = previewDuplicates(base.value, bookmarkLabel)
 }
 
 watch(review, async (next, previous) => {
-  await nextTick()
-  if (next)
-    titleElement.value?.focus()
-  else if (previous)
-    ({ import: importButton, duplicates: duplicatesButton })[source.value].value?.focus()
+    await nextTick()
+    if (next) {
+        titleElement.value?.focus()
+    } else if (previous) {
+        ({import: importButton, duplicates: duplicatesButton})[source.value].value?.focus()
+    }
 })
 
 async function apply() {
-  if (pending.value || !review.value?.changes.length)
-    return
-  pending.value = true
-  try {
-    if (!await sites.saveCustomCatalog(review.value.catalog)) {
-      reset()
-      status.value = t('其他标签页已修改书签。请刷新并重新预览。', 'Bookmarks changed in another tab. Reload and preview again.')
-      return
+    if (pending.value || !review.value?.changes.length) {
+        return
     }
-    reset()
-    status.value = t('书签已保存。', 'Bookmarks saved.')
-  }
-  catch {
-    status.value = t('浏览器未能保存更改，请检查本机存储空间。', 'Your browser could not save the changes. Check the available storage.')
-  }
-  finally {
-    pending.value = false
-  }
+
+    pending.value = true
+    try {
+        if (!await sites.saveCustomCatalog(review.value.catalog)) {
+            reset()
+            status.value = t('其他标签页已修改书签。请刷新并重新预览。', 'Bookmarks changed in another tab. Reload and preview again.')
+            return
+        }
+
+        reset()
+        status.value = t('书签已保存。', 'Bookmarks saved.')
+    } catch {
+        status.value = t('浏览器未能保存更改，请检查本机存储空间。', 'Your browser could not save the changes. Check the available storage.')
+    } finally {
+        pending.value = false
+    }
 }
 </script>
 
