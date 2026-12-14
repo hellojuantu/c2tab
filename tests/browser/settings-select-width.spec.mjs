@@ -36,7 +36,6 @@ test.describe('touch preferences', () => {
         ]
 
         for (const control of controls) {
-            // A button inside the viewport can still be behind the fixed settings footer.
             await control.evaluate(element => element.scrollIntoView({block: 'center', behavior: 'instant'}))
             const size = await control.evaluate((element) => {
                 const box = element.getBoundingClientRect()

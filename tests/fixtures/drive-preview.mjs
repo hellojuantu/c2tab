@@ -46,7 +46,6 @@ const backup = {
 async function openScenario(browser, origin, viewport, state) {
     const touch = viewport === narrow
     const context = await browser.newContext({locale: 'en-US', viewport, isMobile: touch, hasTouch: touch, serviceWorkers: 'block'})
-    // Only this local build and the Drive mock below can receive browser requests.
     await context.route('**/*', route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort())
     const drive = await stubDrive(context, backup)
     drive.modifiedDate = modifiedDate

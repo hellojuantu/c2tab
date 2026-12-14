@@ -105,7 +105,33 @@ function mergeFields<T extends object, K extends keyof T & string>(
     return merged
 }
 
-// A delete applies independently to each node. An edit keeps that node and its ancestors.
+function markReorderedSiblings(old: string[], children: string[], mark: (id: string) => void) {
+    const oldPositions = new Map(old.map((id, index) => [id, index]))
+    let highest = -1
+    let lowest = old.length
+    for (let i = 0; i < children.length; i++) {
+        const first = children[i]
+        const last = children[children.length - 1 - i]
+        const earlier = oldPositions.get(first)
+        const later = oldPositions.get(last)
+        if (earlier !== undefined) {
+            if (earlier < highest) {
+                mark(first)
+            }
+
+            highest = Math.max(highest, earlier)
+        }
+
+        if (later !== undefined) {
+            if (later > lowest) {
+                mark(last)
+            }
+
+            lowest = Math.min(lowest, later)
+        }
+    }
+}
+
 function changedSubtrees(base: Tree, side: Tree) {
     const changed = new Set<string>()
     function mark(key: string) {
@@ -122,34 +148,8 @@ function changedSubtrees(base: Tree, side: Tree) {
         }
     }
 
-    // An inversion changes both siblings' relative position. Inserting or deleting
-    // their neighbors alone leaves those siblings unchanged.
     for (const [parent, children] of side.children) {
-        const old = base.children.get(parent) ?? []
-        const oldPositions = new Map(old.map((id, index) => [id, index]))
-        let highest = -1
-        let lowest = old.length
-        for (let i = 0; i < children.length; i++) {
-            const first = children[i]
-            const last = children[children.length - 1 - i]
-            const earlier = oldPositions.get(first)
-            const later = oldPositions.get(last)
-            if (earlier !== undefined) {
-                if (earlier < highest) {
-                    mark(first)
-                }
-
-                highest = Math.max(highest, earlier)
-            }
-
-            if (later !== undefined) {
-                if (later > lowest) {
-                    mark(last)
-                }
-
-                lowest = Math.min(lowest, later)
-            }
-        }
+        markReorderedSiblings(base.children.get(parent) ?? [], children, mark)
     }
 
     return changed

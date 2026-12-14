@@ -452,7 +452,6 @@ test.describe('mobile actions', () => {
             await picker.selectOption('chatgpt')
             expect(await countPixels(icon, isInk)).toBeGreaterThan(20)
 
-            // Count visible strokes without assuming the browser's antialiasing.
             const lightStroke = (r, g, b) => Math.min(r, g, b) > 135
             const darkStroke = (r, g, b) => Math.max(r, g, b) < 100
             const visibleStroke = appearance === 'dark' ? lightStroke : darkStroke

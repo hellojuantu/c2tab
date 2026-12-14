@@ -185,7 +185,7 @@ export const useSavedStateStore = defineStore('saved-state', () => {
         })
     }
 
-    function prepareUpload(expected: BrowserState, pending: PendingUpload) {
+    function recordPendingUpload(expected: BrowserState, pending: PendingUpload) {
         return write((current) => {
             if (current.driveStatus !== 'enabled' || !matchesSnapshot(current, expected)) {
                 return {result: undefined}
@@ -267,5 +267,5 @@ export const useSavedStateStore = defineStore('saved-state', () => {
         return write(({catalog, settings, driveClient}) => ({result: undefined, next: {catalog, settings, driveClient}}))
     }
 
-    return {driveIntent, driveRevision: computed(() => record.value.driveRevision), driveStatus: computed(() => record.value.driveStatus), prepareUpload, completeSync, enableDrive, pauseDrive, disconnectDrive, settings, revision, customCatalog, refresh, saveCustomCatalog, addQuickBookmark, savePreferences, restoreSavedState}
+    return {driveIntent, driveRevision: computed(() => record.value.driveRevision), driveStatus: computed(() => record.value.driveStatus), recordPendingUpload, completeSync, enableDrive, pauseDrive, disconnectDrive, settings, revision, customCatalog, refresh, saveCustomCatalog, addQuickBookmark, savePreferences, restoreSavedState}
 })

@@ -106,8 +106,6 @@ export const useDriveBackupStore = defineStore('drive-backup', () => {
         }
     }
 
-    // Each pass uses one durable local snapshot and a freshly observed remote version.
-    // A failed local comparison or Drive precondition restarts the entire merge.
     async function syncOnce(active: Session, pull: boolean) {
         const before = await readBrowserState()
         if (active !== session) {
@@ -190,9 +188,8 @@ export const useDriveBackupStore = defineStore('drive-backup', () => {
                     return true
                 }
 
-                // Save only intent before the conditional request. A 412 leaves the local side available for a new merge.
                 const writeId = outstanding?.writeId ?? crypto.randomUUID()
-                const expected = await saved.prepareUpload(before, {id: remote.id, etag: remote.etag, local: localJson, base: serializeDriveSnapshot(base), writeId})
+                const expected = await saved.recordPendingUpload(before, {id: remote.id, etag: remote.etag, local: localJson, base: serializeDriveSnapshot(base), writeId})
                 if (!expected || session !== active) {
                     return false
                 }

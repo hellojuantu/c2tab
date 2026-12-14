@@ -853,7 +853,6 @@ persistentTest.describe('persistent Drive backup', () => {
         await pauseFromHome(peer)
         await page.goto(driveOrigin)
 
-        // Leave this tab at consent while the other tab changes the sync setting.
         await page.route('**/api/drive/token', route => route.fulfill({status: 401, json: {}}), {times: 1})
         await page.route(connectRequest, route => route.fulfill({
             contentType: 'text/html',
@@ -1119,7 +1118,6 @@ test('a timed-out upload cannot land after its local edit has been reverted', as
     await recoverFromSettings(page, 'Sync failed')
     await expect(driveButton(page, 'Synced')).toBeVisible()
 
-    // The server handles the original request after the browser has already retried.
     if (delayed.etag === `"v${drive.version}"`) {
         drive.backup = delayed.body
         drive.version++

@@ -7,7 +7,6 @@ export default createRouter({
             path: '/',
             name: 'home',
             component: () => import('@/pages/home/index.vue'),
-            // Home renders its settings panels, so these routes have no nested views.
             children: [
                 {path: 'setting', name: 'setting', components: {}},
                 {path: 'setting/bookmarks', name: 'edit-bookmarks', components: {}},

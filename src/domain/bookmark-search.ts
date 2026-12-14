@@ -71,7 +71,6 @@ function scoreBookmark({site, category, group}: BookmarkSearchResult, url: URL, 
         return 0
     }
 
-    // Every meaningful word must match, even when it matches a different field.
     const fields = [
         primary, alternate, tags.join(' '), address, hostKeywords.get(hostname) ?? '',
         normalize(`${group.name} ${group.enName ?? ''}`), normalize(`${category.name} ${category.enName ?? ''}`),

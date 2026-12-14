@@ -319,7 +319,6 @@ for (const layout of [
             for (const name of ['Create folders 1', 'Add bookmarks 150']) {
                 const group = page.getByRole('button', {name})
                 await expect(group).toHaveAttribute('aria-expanded', 'false')
-                // A sticky footer can cover a button even when it lies inside the viewport.
                 expect(await group.evaluate((button) => {
                     const {left, top, width, height} = button.getBoundingClientRect()
                     return top >= 0 && top + height <= window.innerHeight

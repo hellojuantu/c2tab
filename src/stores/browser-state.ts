@@ -95,8 +95,8 @@ function readRecord(value: unknown): BrowserState {
         }
     }
 
-    // An inactive connection can still have a receipt from a previous release.
-    if (driveStatus === undefined && (driveClient === undefined || hasText(driveClient)) && drivePending === undefined) {
+    const disconnected = driveStatus === undefined && drivePending === undefined && (driveClient === undefined || hasText(driveClient))
+    if (disconnected) {
         return {catalog, settings, driveClient}
     }
 

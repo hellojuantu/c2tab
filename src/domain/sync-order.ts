@@ -37,7 +37,6 @@ export function mergeOrder(base: string[], local: string[], cloud: string[]) {
         return combine(left.tail, right.tail)
     }
 
-    // The relative order of existing siblings is one folder property.
     const original = base.filter(id => shared.has(id))
     const existing = new Set(original)
     const reordered = (order: string[]) => order.filter(id => existing.has(id)).some((id, i) => id !== original[i])

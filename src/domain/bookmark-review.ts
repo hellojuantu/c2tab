@@ -72,23 +72,19 @@ export function previewImport(base: Category[], folders: BookmarkFolder[], label
         indexImportGroup(byContents, folderContentsKey(key, group.siteList), group)
     }
 
-    // Reserve exact matches before matching the remaining folders in order.
-    const pending = folders.map((folder) => {
+    const unmatchedFolders = folders.flatMap((folder) => {
         const folderName: Pick<Group, 'name' | 'enName'> = folder.path.length ? {name: folder.path.join(' › ')} : unfiledGroup
         const key = importFolderKey(folderName)
-        const matched = takeImportGroup(byContents.get(folderContentsKey(key, folder.sites)))
-        if (matched) {
-            available.get(key)?.delete(matched)
+        const exactMatch = takeImportGroup(byContents.get(folderContentsKey(key, folder.sites)))
+        if (exactMatch) {
+            available.get(key)?.delete(exactMatch)
+            return []
         }
 
-        return {folder, folderName, key, matched}
+        return [{folder, folderName, key}]
     })
 
-    for (const {folder, folderName, key, matched} of pending) {
-        if (matched) {
-            continue
-        }
-
+    for (const {folder, folderName, key} of unmatchedFolders) {
         let group = takeImportGroup(available.get(key))
         if (!group) {
             group = {id: allocate(folder.path.length ? undefined : builtInDestinationIds.unfiled), ...folderName, siteList: []}

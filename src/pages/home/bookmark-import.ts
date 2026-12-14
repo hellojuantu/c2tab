@@ -38,7 +38,6 @@ export function parseBrowserBookmarks(html: string): {folders: BookmarkFolder[];
             },
         })
 
-        // Walk siblings in the filtered tree so each nested list is visited exactly once.
         for (let element = walker.firstChild(); element instanceof Element; element = walker.nextSibling()) {
             if (element.tagName === 'H3') {
                 pending = element.textContent?.trim() ?? ''
