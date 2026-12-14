@@ -10,6 +10,8 @@ Start a branch from `main`. Use Node.js 22.18 or a newer 22.x release. Run `npm 
 4. For a visual change, check both languages, both themes and a phone viewport. Run `npm run check:screenshots` with Docker for the README images.
 5. Describe the user action, expected result and checks in the pull request. Include screenshots for visible changes.
 
+Use [verify-c2tab](.cursor/skills/verify-c2tab/SKILL.md) for focused checks and evidence. Add new browser specs to the [feature map](.cursor/skills/verify-c2tab/features/README.md).
+
 ## Readability
 
 C2Tab adapts [InkTack's rules](https://github.com/hellojuantu/InkTack/tree/662d8e5/lint) for TypeScript, Vue and Pages Functions. [ESLint](eslint.config.mjs) checks scripts in Vue components. Vue templates keep their existing two-space layout.

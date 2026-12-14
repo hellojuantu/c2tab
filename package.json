@@ -20,7 +20,7 @@
     "lint:review": "eslint src functions --rule inktack/inverted-predicates:warn",
     "check:lint": "node --test lint/*.test.cjs",
     "pretest": "npm run lint",
-    "test": "npm run check:lint && npm run check:types && npm run check:architecture && npm run build && node --test tests/functions/*.test.mjs && npm run check:static-site",
+    "test": "node .cursor/skills/verify-c2tab/check.mjs map && npm run check:lint && npm run check:types && npm run check:architecture && npm run build && node --test tests/functions/*.test.mjs && npm run check:static-site",
     "prepare": "husky install",
     "check:screenshots": "sh scripts/readme-screenshots.sh check",
     "screenshots:update": "sh scripts/readme-screenshots.sh update"

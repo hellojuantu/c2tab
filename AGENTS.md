@@ -2,6 +2,7 @@
 
 | Rule | Check |
 | --- | --- |
+| Keep the [verification map](.cursor/skills/verify-c2tab/features/README.md) current. Follow [verify-c2tab](.cursor/skills/verify-c2tab/SKILL.md) for browser evidence. | `npm test` checks the mapped specs. CI runs `check.mjs proof` against the production build. |
 | Follow the [readability rules](CONTRIBUTING.md#readability) in scripts and Vue components. | `npm run lint` checks the code and object contracts. `npm run check:lint` runs rule regressions, including the old inline clock calculation. CI runs both through `npm test`. |
 | Read and write saved state through the site or settings store. Seed browser tests through `tests/browser/support/browser-state.mjs`. | `npm run lint` reserves IndexedDB access for the app and test modules that own it. It rejects `localStorage` in both. |
 | Encode v2 browser settings and backup files through `domain/backup.ts`. Export saved JSON through `siteStore.exportSavedBackup()`. | `npm run check:architecture` checks the encoders. `navigation.spec.mjs` verifies both the saved settings and the downloaded file for implicit defaults and a deliberately empty catalog. |

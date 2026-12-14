@@ -14,13 +14,16 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npx playwright install --with-deps --only-shell chromium webkit
+      - run: .cursor/skills/verify-c2tab/check.mjs proof
       - run: npm run check:browser
       - run: npm run check:browser -- --browser=webkit
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: browser-failure-details
+          include-hidden-files: true
           path: |
+            .cache/verify/proof-*/**
             test-results/**/trace.zip
             test-results/**/error-context.md
           if-no-files-found: ignore
