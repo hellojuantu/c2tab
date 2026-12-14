@@ -58,7 +58,7 @@ Frontend paths in the table start at `src/`. The Pages Function and UnoCSS confi
 | `functions/api/drive/[action].js` | Validates OAuth callback state, exchanges the authorization code, refreshes tokens, and ends the browser's authorization session. |
 | `domain/search-launcher.ts` and `domain/bookmark-search.ts` | Parse launcher commands, build destination URLs, and rank local bookmark matches. |
 | `pages/home/bookmark-import.ts` and `domain/bookmark-review.ts` | Parse browser bookmark HTML and prepare import and duplicate-removal previews. |
-| `composables/useBookmarkTools.ts` and `domain/bookmark-tools.ts` | Register browser bookmark tools, validate requests, and apply revision-checked catalog operations. |
+| `composables/useBookmarkTools.ts`, `domain/bookmark-input.ts` and `domain/bookmark-tools.ts` | Register browser bookmark tools, validate requests, and apply revision-checked catalog operations. |
 | `utils/favicon.ts` and `utils/bundled-favicons.js` | Resolve bookmark icon candidates, map bundled assets to hosts, and choose initial colors when image loading fails. |
 | `components/AppProvider/`, `styles/`, and `uno.config.ts` | Apply locale and theme variables, define shared layout and controls, and configure UnoCSS utilities. |
 

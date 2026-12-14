@@ -34,7 +34,7 @@ C2TAB_TEST_PORT=42720 "$check" run launcher bookmarks
 "$check" proof
 ```
 
-The proof types `/add https://example.org/c2tab-proof` into **Ask ChatGPT**. It saves **Draft notes**, finds the link with `search_bookmarks`, and renames it through `update_bookmark`. It reloads, opens **Quick saves**, checks the **Published notes** link, and compares the complete catalog with the **Export JSON** download. The focused groups cover cancellation and error paths separately.
+The proof types `/add https://example.org/c2tab-proof` into **Ask ChatGPT**. It saves **Draft notes**, finds the link with `search_bookmarks`, and renames it through `edit_catalog` with an `update` change. It reloads, opens **Quick saves**, checks the **Published notes** link, and compares the complete catalog with the **Export JSON** download. The focused groups cover cancellation and error paths separately.
 
 For the full suite, run `npm test`, then `npm run check:browser` and `npm run check:browser -- --browser=webkit`. The Drive tests simulate Google services. Run `node --test tests/functions/drive.test.mjs` for the Pages Function. The pinned README screenshot check requires Docker.
 

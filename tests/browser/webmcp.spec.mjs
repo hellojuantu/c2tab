@@ -206,20 +206,20 @@ test.describe('native WebMCP', () => {
     test('a custom homepage can create, rename, and prioritize its categories, groups, and bookmarks', async ({page}) => {
         await seed(page)
         let current = await call(page, 'list_bookmarks')
-        async function write(name, input) {
-            current = await call(page, name, {...input, revision: current.revision})
+        async function write(change) {
+            current = await call(page, 'edit_catalog', {change, revision: current.revision})
             expect(current.ok, JSON.stringify(current.error)).toBe(true)
         }
 
-        await write('add_category', {categoryName: 'Reading'})
-        await write('rename_category', {category: 1, categoryName: 'Favorites'})
-        await write('reorder_categories', {order: [1]})
+        await write({create: {parent: [], name: 'Reading'}})
+        await write({rename: {path: [1], name: 'Favorites'}})
+        await write({reorder: {parent: [], order: [1]}})
         expect(current.catalog.map(category => category.name)).toEqual(['Favorites', 'Work'])
 
-        await write('add_group', {category: 0, groupName: 'Later'})
-        await write('add_group', {category: 0, groupName: 'Today'})
-        await write('rename_group', {position: {category: 0, group: 1}, groupName: 'Now'})
-        await write('reorder_groups', {category: 0, order: [1]})
+        await write({create: {parent: [0], name: 'Later'}})
+        await write({create: {parent: [0], name: 'Today'}})
+        await write({rename: {path: [0, 1], name: 'Now'}})
+        await write({reorder: {parent: [0], order: [1]}})
         expect(current.catalog[0].groupList.map(group => group.name)).toEqual(['Now', 'Later'])
 
         const batch = {
@@ -228,34 +228,29 @@ test.describe('native WebMCP', () => {
             bookmarks: [{title: 'One', url: 'one.example'}, {title: 'Two', url: 'two.example'}],
         }
 
-        const failedBatch = await call(page, 'add_bookmarks', {
-            ...batch,
-            revision: current.revision,
-            bookmarks: [batch.bookmarks[0], {title: 'Invalid', url: 'javascript:alert(1)'}],
-        })
-
+        const badBatch = {...batch, bookmarks: [batch.bookmarks[0], {title: 'Invalid', url: 'javascript:alert(1)'}]}
+        const failedBatch = await call(page, 'edit_catalog', {revision: current.revision, change: {append: badBatch}})
         expect(failedBatch.error.code).toBe('invalid-input')
-        expect((await call(page, 'list_bookmarks')).catalog).toEqual(current.catalog)
-        await write('add_bookmarks', batch)
-        await write('move_group', {position: {category: 0, group: 1}, targetCategory: 1})
+        expect(await call(page, 'list_bookmarks')).toEqual(current)
+        await write({append: batch})
+        await write({move: {position: {category: 0, group: 1}, targetCategory: 1}})
         expect(current.catalog[0].groupList.map(group => group.name)).toEqual(['Now'])
         expect(current.catalog[1].groupList[1].siteList.map(site => site.name)).toEqual(['One', 'Two'])
 
-        await write('update_bookmark', {
+        await write({update: {
             position: {category: 1, group: 0, site: 1},
             changes: {title: 'Favorite', url: 'favorite.example/docs', tags: ['docs'], favicon: 'https://favorite.example/icon.svg'},
-        })
+        }})
 
-        await write('reorder_bookmarks', {position: {category: 1, group: 0}, order: [1]})
+        await write({reorder: {parent: [1, 0], order: [1]}})
         expect(current.catalog[1].groupList[0].siteList).toEqual([
             {id: 3, name: 'Favorite', url: 'https://favorite.example/docs', tags: ['docs'], favicon: 'https://favorite.example/icon.svg'},
             initial[0].groupList[0].siteList[0],
         ])
 
-        const invalid = await call(page, 'reorder_bookmarks', {
+        const invalid = await call(page, 'edit_catalog', {
             revision: current.revision,
-            position: {category: 1, group: 0},
-            order: [1, 1],
+            change: {reorder: {parent: [1, 0], order: [1, 1]}},
         })
 
         expect(invalid.error.code).toBe('invalid-input')
@@ -282,14 +277,10 @@ test.describe('native WebMCP', () => {
 
         await seed(page, catalog)
         const before = await call(page, 'list_bookmarks')
-        const category = await call(page, 'rename_category', {revision: before.revision, category: 0, categoryName: 'Work'})
-        const group = await call(page, 'rename_group', {revision: category.revision, position: {category: 0, group: 0}, groupName: 'Inbox'})
-        const bookmark = await call(page, 'update_bookmark', {
-            revision: group.revision,
-            position: {category: 0, group: 0, site: 0},
-            changes: {title: 'Example'},
-        })
-
+        const category = await call(page, 'edit_catalog', {revision: before.revision, change: {rename: {path: [0], name: 'Work'}}})
+        const group = await call(page, 'edit_catalog', {revision: category.revision, change: {rename: {path: [0, 0], name: 'Inbox'}}})
+        const update = {position: {category: 0, group: 0, site: 0}, changes: {title: 'Example'}}
+        const bookmark = await call(page, 'edit_catalog', {revision: group.revision, change: {update}})
         expect([category.ok, group.ok, bookmark.ok]).toEqual([true, true, true])
         expect((await call(page, 'list_bookmarks')).catalog).toEqual([{
             id: 1,
@@ -319,18 +310,36 @@ test.describe('native WebMCP', () => {
         expect(bookmark.catalog[0].groupList[0].siteList).toEqual([initial[0].groupList[0].siteList[1]])
 
         const position = {category: 0, group: 0}
-        expect((await call(page, 'delete_group', {revision: before.revision, position})).error.code).toBe('conflict')
-        expect((await call(page, 'delete_group', {revision: bookmark.revision, position: {...position, group: 9}})).error.code).toBe('invalid-input')
-        const group = await call(page, 'delete_group', {revision: bookmark.revision, position})
+        expect((await call(page, 'delete_folder', {revision: before.revision, target: {group: position}})).error.code).toBe('conflict')
+        expect((await call(page, 'delete_folder', {revision: bookmark.revision, target: {group: {...position, group: 9}}})).error.code).toBe('invalid-input')
+        const group = await call(page, 'delete_folder', {revision: bookmark.revision, target: {group: position}})
         expect(group.ok).toBe(true)
         expect(group.catalog[0].groupList).toEqual([catalog[0].groupList[1]])
 
-        const category = await call(page, 'delete_category', {revision: group.revision, category: 1})
+        const category = await call(page, 'delete_folder', {revision: group.revision, target: {category: 1}})
         expect(category.ok).toBe(true)
         await page.reload()
         await ready(page)
         expect((await call(page, 'list_bookmarks')).catalog).toEqual([{...catalog[0], groupList: [catalog[0].groupList[1]]}])
         await expect(page.getByRole('link', {name: 'Kept bookmark', exact: true})).toBeVisible()
+    })
+
+    test('ambiguous edits and incomplete folder targets never widen a deletion', async ({page}) => {
+        await seed(page)
+        const before = await call(page, 'list_bookmarks')
+        const {revision} = before
+        const change = {create: {parent: [], name: 'Reading'}, reorder: {parent: [], order: [0]}}
+        for (const invalid of [{}, change, {delete: {category: 0}}, {rename: {path: [], name: 'Work'}}]) {
+            const result = await call(page, 'edit_catalog', {revision, change: invalid})
+            expect(result.error.code).toBe('invalid-input')
+        }
+
+        for (const target of [{}, {group: {category: 0}}, {category: 0, group: {category: 0, group: 0}}]) {
+            const result = await call(page, 'delete_folder', {revision, target})
+            expect(result.error.code).toBe('invalid-input')
+        }
+
+        expect(await call(page, 'list_bookmarks')).toEqual(before)
     })
 
     test('cancelling a queued deletion keeps the group and its revision', async ({page, context}) => {
@@ -342,7 +351,7 @@ test.describe('native WebMCP', () => {
         const position = {category: 0, group: 0}
         await page.evaluate(async (input) => {
             const model = document.modelContext
-            const tool = (await model.getTools()).find(tool => tool.name === 'delete_group')
+            const tool = (await model.getTools()).find(tool => tool.name === 'delete_folder')
             const controller = new AbortController()
             const reached = Promise.withResolvers()
             const release = Promise.withResolvers()
@@ -361,7 +370,7 @@ test.describe('native WebMCP', () => {
             )
 
             await reached.promise
-        }, {position, revision: before.revision})
+        }, {target: {group: position}, revision: before.revision})
 
         const release = await holdWrite(holder)
         try {
@@ -379,7 +388,7 @@ test.describe('native WebMCP', () => {
 
         expect(JSON.parse((await readBrowserState(page)).catalog)).toEqual(initial)
         expect(await call(page, 'list_bookmarks')).toEqual(before)
-        expect((await call(page, 'delete_group', {position, revision: before.revision})).ok).toBe(true)
+        expect((await call(page, 'delete_folder', {target: {group: position}, revision: before.revision})).ok).toBe(true)
     })
 
     test('writes return the committed revision when sync repairs duplicate bookmark IDs', async ({page}) => {
@@ -391,7 +400,7 @@ test.describe('native WebMCP', () => {
         const ids = added.catalog[0].groupList[0].siteList.map(site => site.id)
         expect(new Set(ids).size).toBe(ids.length)
         expect(await call(page, 'list_bookmarks')).toEqual(added)
-        expect((await call(page, 'add_category', {revision: added.revision, categoryName: 'Next'})).ok).toBe(true)
+        expect((await call(page, 'edit_catalog', {revision: added.revision, change: {create: {parent: [], name: 'Next'}}})).ok).toBe(true)
     })
 
     test('invalid nested fields and ambiguous moves cannot change the saved catalog', async ({page}) => {
@@ -400,11 +409,11 @@ test.describe('native WebMCP', () => {
         const position = {category: 0, group: 0}
         const bookmark = {...position, site: 0}
         for (const changes of [{}, {id: 9}, {tags: [' ']}, {title: 'A', favicon: 'javascript:void(0)'}, {url: 'https://user@example.org/'}]) {
-            const result = await call(page, 'update_bookmark', {revision: before.revision, position: bookmark, changes})
+            const result = await call(page, 'edit_catalog', {revision: before.revision, change: {update: {position: bookmark, changes}}})
             expect(result.error.code).toBe('invalid-input')
         }
 
-        const moved = await call(page, 'move_group', {revision: before.revision, position, targetCategory: 1})
+        const moved = await call(page, 'edit_catalog', {revision: before.revision, change: {move: {position, targetCategory: 1}}})
         expect(moved.error.code).toBe('invalid-input')
         expect(await call(page, 'list_bookmarks')).toEqual(before)
     })

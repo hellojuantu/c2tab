@@ -52,8 +52,9 @@ async function proof(page, directory) {
 
     const found = await callBookmarkTool(page, 'search_bookmarks', {query: url})
     assert.equal(found.matches.length, 1)
-    const input = {revision: found.revision, position: found.matches[0].position, changes: {title: 'Published notes'}}
-    const updated = await callBookmarkTool(page, 'update_bookmark', input)
+    const update = {position: found.matches[0].position, changes: {title: 'Published notes'}}
+    const input = {revision: found.revision, change: {update}}
+    const updated = await callBookmarkTool(page, 'edit_catalog', input)
     assert.equal(updated.ok, true, JSON.stringify(updated.error))
     assert.notEqual(updated.revision, found.revision)
     await writeFile(join(directory, 'update.json'), JSON.stringify({input, updated}, null, 2))

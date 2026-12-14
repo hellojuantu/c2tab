@@ -11,7 +11,7 @@ export function invalid(message: string): never {
     throw new BookmarkToolError('invalid-input', message)
 }
 
-interface Field<T> {
+export interface Field<T> {
     schema: object
     read: (value: unknown) => T
 }
@@ -86,6 +86,26 @@ export function list<T>(item: Field<T>, limits: {minItems?: number; maxItems?: n
             }
 
             return items
+        },
+    }
+}
+
+export function choice<T>(options: Record<string, Field<T>>): Field<T> {
+    const oneOf = Object.entries(options).map(([key, field]) => fields({[key]: field}).schema)
+    return {
+        schema: {oneOf},
+        read(value) {
+            if (!value || typeof value !== 'object' || Array.isArray(value)) {
+                invalid('Choose one operation.')
+            }
+
+            const entries = Object.entries(value)
+            if (entries.length !== 1 || !Object.hasOwn(options, entries[0][0])) {
+                invalid('Choose one supported operation.')
+            }
+
+            const [[key, input]] = entries
+            return options[key].read(input)
         },
     }
 }

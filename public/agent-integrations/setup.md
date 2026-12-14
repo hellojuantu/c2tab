@@ -43,20 +43,19 @@ If the client cannot access an authorized bookmark source, help the user export 
 | `add_bookmark` | `title`, `url`, `categoryName`, `groupName`, `revision` | Updated catalog and revision. Creates missing categories and groups. |
 | `organize_bookmarks` | `positions`, `categoryName`, `groupName`, `revision` | Updated catalog and revision. Appends the selected bookmarks to the destination in the order given. |
 | `delete_bookmarks` | `positions`, `revision` | Updated catalog and revision. Removes the selected bookmarks and keeps their folders. |
-| `add_bookmarks` | `categoryName`, `groupName`, `bookmarks`, `revision` | Appends 1 to 500 objects with `title` and `url` in order. One invalid entry cancels the batch. |
-| `update_bookmark` | `position`, `changes`, `revision` | Changes only the supplied fields. Set `title`, `url`, `tags` or `favicon`. Clear tags with `[]` and the icon with `""`. |
-| `add_category` | `categoryName`, `revision` | Appends an empty category. |
-| `rename_category` | `category`, `categoryName`, `revision` | Renames a category and keeps its groups. |
-| `delete_category` | `category`, `revision` | Deletes the confirmed category and its contents. |
-| `add_group` | `category`, `groupName`, `revision` | Appends an empty group. |
-| `rename_group` | `position`, `groupName`, `revision` | Renames a group and keeps its bookmarks. |
-| `move_group` | `position`, `targetCategory`, `revision` | Appends the group and its bookmarks to another category or moves it to the end of its current category. |
-| `delete_group` | `position`, `revision` | Deletes the confirmed group and its bookmarks. |
-| `reorder_categories` | `order`, `revision` | Puts selected categories first. |
-| `reorder_groups` | `category`, `order`, `revision` | Puts selected groups first in a category. |
-| `reorder_bookmarks` | `position`, `order`, `revision` | Puts selected bookmarks first in a group. |
+| `edit_catalog` | `change`, `revision` | Applies one change from the table below. It cannot delete a folder or a bookmark. |
+| `delete_folder` | `target`, `revision` | Deletes one confirmed category or group and its contents. Use `{"category":1}` for the second category or `{"group":{"category":1,"group":0}}` for its first group. |
 
-Every write returns the complete catalog and its new revision. Use zero-based indices. A group position contains only `category` and `group`. For reordering, pass a nonempty list of distinct indices such as `[2, 0]`. Unlisted items retain their relative order. Use URLs without embedded credentials.
+Every write returns the complete catalog and its new revision. Use zero-based indices and URLs without embedded credentials. Supply exactly one operation in `change`. Folder paths use `[]` for the root, `[category]` for a category and `[category, group]` for a group.
+
+| Example `change` | Effect |
+| --- | --- |
+| `{"append":{"categoryName":"Work","groupName":"Docs","bookmarks":[{"title":"Vue","url":"https://vuejs.org/"}]}}` | Append 1 to 500 links in order. One invalid entry cancels the batch. |
+| `{"update":{"position":{"category":0,"group":1,"site":2},"changes":{"title":"Vue","tags":["docs"]}}}` | Change only the supplied fields. Set `title`, `url`, `tags` or `favicon`. Clear tags with `[]` and the icon with `""`. |
+| `{"create":{"parent":[0],"name":"Reading"}}` | Append a group under the first category. Use `[]` to create a category. |
+| `{"rename":{"path":[0,1],"name":"Research"}}` | Rename the second group in the first category. |
+| `{"move":{"position":{"category":0,"group":1},"targetCategory":2}}` | Move the group and its bookmarks to the end of the third category. |
+| `{"reorder":{"parent":[0,1],"order":[2,0]}}` | Put the third and first bookmarks first. Unlisted items keep their relative order. Use a category path for groups or the root for categories. |
 
 Reads leave the catalog unchanged. The first write saves the complete resulting catalog. A position looks like `{ "category": 0, "group": 0, "site": 0 }`. It identifies a bookmark within a revision even if two bookmarks share a numeric ID. Pass the revision returned by a catalog read or search when you write. If a write returns `conflict`, read the catalog and positions again before retrying.
 

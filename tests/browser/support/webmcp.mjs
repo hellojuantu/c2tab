@@ -2,9 +2,7 @@ import {expect} from '@playwright/test'
 
 export async function expectBookmarkTools(page) {
     await expect.poll(() => page.evaluate(async () => (await document.modelContext?.getTools())?.map(tool => tool.name).sort())).toEqual([
-        'add_bookmark', 'add_bookmarks', 'add_category', 'add_group', 'delete_bookmarks', 'delete_category', 'delete_group',
-        'list_bookmarks', 'move_group', 'organize_bookmarks', 'rename_category', 'rename_group', 'reorder_bookmarks',
-        'reorder_categories', 'reorder_groups', 'search_bookmarks', 'update_bookmark',
+        'add_bookmark', 'delete_bookmarks', 'delete_folder', 'edit_catalog', 'list_bookmarks', 'organize_bookmarks', 'search_bookmarks',
     ])
 }
 
