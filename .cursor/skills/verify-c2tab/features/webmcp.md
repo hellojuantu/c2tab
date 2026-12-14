@@ -10,11 +10,11 @@ Choose **Settings**, **Preferences**, **Copy prompt**. Use the same tab for the 
 
 ## Driving it with Playwright
 
-Run `.cursor/skills/verify-c2tab/check.mjs run webmcp` from the repository root.
+Run `.cursor/skills/verify-c2tab/check.mjs run webmcp`.
 
-Run `proof` for a Quick Add followed by a WebMCP rename. Inspect `update.json`, reload the page, and compare the catalog with `backup.json`. The focused tests cover every registered tool, stale revisions, cancellation, failed batches and clipboard refusal.
+Run `proof` for a Quick Add followed by a WebMCP rename. Inspect `update.json`, reload the page, and compare the catalog with `backup.json`. Try the same change with a stale revision and verify the previous result survives.
 
-The command runs `bookmark-prompt.spec.mjs`, `webmcp.spec.mjs`.
+Suites — `bookmark-prompt.spec.mjs`, `webmcp.spec.mjs`.
 
 ## Gotchas
 

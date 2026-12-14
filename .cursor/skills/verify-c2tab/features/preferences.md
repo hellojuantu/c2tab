@@ -10,11 +10,11 @@ Choose **Settings** on Home or enter `/settings` in the launcher. Open **Prefere
 
 ## Driving it with Playwright
 
-Run `.cursor/skills/verify-c2tab/check.mjs run preferences` from the repository root.
+Run `.cursor/skills/verify-c2tab/check.mjs run preferences`.
 
 Change **Theme palette**, reload and check the selection. Choose **Export JSON** and inspect version 2 and the saved settings. Try **Import JSON** with a synthetic file, cancel once and confirm once. Verify restored links and preferences after reload. Exercise both choices in **Restore defaults**.
 
-The command runs `navigation.spec.mjs`, `routes.spec.mjs`, `restore-defaults.spec.mjs`, `settings-concurrency.spec.mjs`, `settings-loading.spec.mjs`, `settings-select-width.spec.mjs`, `storage-startup.spec.mjs`, `legal-pages.spec.mjs`.
+Suites — `navigation.spec.mjs`, `routes.spec.mjs`, `restore-defaults.spec.mjs`, `settings-concurrency.spec.mjs`, `settings-loading.spec.mjs`, `settings-select-width.spec.mjs`, `storage-startup.spec.mjs`, `legal-pages.spec.mjs`.
 
 ## Gotchas
 

@@ -16,14 +16,7 @@ Use [verify-c2tab](.cursor/skills/verify-c2tab/SKILL.md) for focused checks and 
 
 C2Tab adapts [InkTack's rules](https://github.com/hellojuantu/InkTack/tree/662d8e5/lint) for TypeScript, Vue and Pages Functions. [ESLint](eslint.config.mjs) checks scripts in Vue components. Vue templates keep their existing two-space layout.
 
-Run `npm run lint:fix` for mechanical fixes. Review the diff. Run `npm run check:lint` after changing rules. The checks enforce the following conventions.
-
-- Use four spaces in scripts, single quotes, braces for control flow and no semicolons at statement ends. Separate multiline blocks. Keep a ternary simple and on one line, up to 90 characters.
-- Give required unused parameters a leading underscore. Preserve the cause when wrapping a caught error.
-- Group packages before relative and `@/` imports. Preserve side effect and stylesheet order. Declare variables separately except for short coordinate pairs.
-- Keep arguments together or put each on its own line. A final multiline callback or options object may follow inline arguments. Name a calculation with four operations, or two with three each.
-- Name positional flags in calls with three or more arguments or multiple boolean literals.
-- Use Vue bindings for rendered content. Follow the [ownership rules](AGENTS.md) for storage, dialogs and test servers.
+Run `npm run lint:fix` and review the diff. When changing a [rule](lint), add a regression case from the code that prompted it and run `npm run check:lint`.
 
 [Object contract checks](lint/contracts.mjs) use TypeScript to find undeclared fields on known objects, repeated fallbacks and redundant guards in application modules and Pages Functions. Dynamic writes and unknown types limit what these checks can prove.
 
