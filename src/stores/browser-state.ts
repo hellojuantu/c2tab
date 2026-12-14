@@ -96,13 +96,26 @@ function readRecord(value: unknown): BrowserState {
 async function transact<T>(
   mode: 'readonly' | 'readwrite',
   change: (current: BrowserState) => StateChange<T>,
+  signal?: AbortSignal,
 ): Promise<StateChange<T>> {
+  signal?.throwIfAborted()
   const db = await openDatabase()
   try {
+    signal?.throwIfAborted()
     return await new Promise<StateChange<T>>((resolve, reject) => {
       const transaction = db.transaction('state', mode)
       const store = transaction.objectStore('state')
       const request = store.get('current')
+      function cancel() {
+        try {
+          transaction.abort()
+        }
+        catch (error) {
+          if (!(error instanceof DOMException && error.name === 'InvalidStateError'))
+            throw error
+        }
+      }
+      signal?.addEventListener('abort', cancel, { once: true })
       let outcome: StateChange<T>
       let failure: unknown
       request.onsuccess = () => {
@@ -117,8 +130,14 @@ async function transact<T>(
           transaction.abort()
         }
       }
-      transaction.oncomplete = () => resolve(outcome)
-      transaction.onabort = () => reject(failure ?? transaction.error ?? new Error('Browser storage transaction aborted'))
+      transaction.oncomplete = () => {
+        signal?.removeEventListener('abort', cancel)
+        resolve(outcome)
+      }
+      transaction.onabort = () => {
+        signal?.removeEventListener('abort', cancel)
+        reject(failure ?? signal?.reason ?? transaction.error ?? new Error('Browser storage transaction aborted'))
+      }
     })
   }
   finally {
@@ -131,6 +150,6 @@ export async function readBrowserState() {
   return result
 }
 
-export function changeBrowserState<T>(change: (current: BrowserState) => StateChange<T>) {
-  return transact('readwrite', change)
+export function changeBrowserState<T>(change: (current: BrowserState) => StateChange<T>, signal?: AbortSignal) {
+  return transact('readwrite', change, signal)
 }

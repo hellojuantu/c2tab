@@ -10,6 +10,7 @@ type ActionTarget = 'cate' | 'group' | 'site'
 interface ModalSession {
   visible: boolean
   saving: boolean
+  initialName?: string
   error?: 'name' | 'url' | 'favicon' | 'save'
 }
 
@@ -67,16 +68,22 @@ export const useModalStore = defineStore('modal', () => {
       inputValues.url = site.url
       inputValues.favicon = site.favicon ?? ''
       inputValues.bgColor = site.bgColor ?? ''
-      return
     }
-    const item = actionTarget === 'group' ? category.groupList[groupIndex] : category
-    inputValues.name = settingStore.bookmarkLabel(item)
+    else {
+      const item = actionTarget === 'group' ? category.groupList[groupIndex] : category
+      inputValues.name = settingStore.bookmarkLabel(item)
+    }
+    session.value.initialName = inputValues.name
   }
 
   function showQuickAdd(url: string) {
     showModal('add', 'site')
     action.value = 'quick-add'
     inputValues.url = url
+  }
+
+  function nameChange() {
+    return inputValues.name === session.value.initialName ? {} : { name: inputValues.name }
   }
 
   const commitHandler = {
@@ -86,9 +93,11 @@ export const useModalStore = defineStore('modal', () => {
       cate: () => siteStore.addCate({ name: inputValues.name, groupList: [] }),
     },
     update: {
-      site: () => siteStore.updateSite(editGroupIndex.value, editSiteIndex.value, { ...inputValues }),
-      group: () => siteStore.updateGroup(editGroupIndex.value, { name: inputValues.name }),
-      cate: () => siteStore.updateCate({ name: inputValues.name }),
+      site: () => siteStore.updateSite(editGroupIndex.value, editSiteIndex.value, {
+        ...nameChange(), url: inputValues.url, favicon: inputValues.favicon, bgColor: inputValues.bgColor,
+      }),
+      group: () => siteStore.updateGroup(editGroupIndex.value, nameChange()),
+      cate: () => siteStore.updateCate(nameChange()),
     },
   }
   const deleteHandler = {

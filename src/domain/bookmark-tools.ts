@@ -1,181 +1,245 @@
 import type { Category, Group, Site } from '../types/site'
-import { addCategory, addGroup, addSite, createSiteIdAllocator } from './site-tree.ts'
+import { type Fields, type Input, fields, index, invalid, list, text } from './bookmark-input.ts'
+import {
+  addCategory, addGroup, addSite, createSiteIdAllocator, deleteCategory, deleteGroup,
+  updateCategory, updateGroup, updateSite,
+} from './site-tree.ts'
 
-interface BookmarkPosition {
-  category: number
-  group: number
-  site: number
-}
+const revision = text(512)
+const categoryName = text(128)
+const groupName = text(128)
+const destination = { categoryName, groupName }
+const details = { title: text(512), url: text(8192) }
+const group = { category: index, group: index }
+const position = fields(group)
+const bookmark = fields({ ...group, site: index })
+const batch = { minItems: 1, maxItems: 500 }
+const positions = list(bookmark, batch)
+const order = list(index, { minItems: 1, uniqueItems: true })
+const changes = fields({ ...details, tags: list(text(512)), favicon: text(8192, 0) }, 'patch')
 
-interface Destination {
-  categoryName: string
-  groupName: string
-  revision: string
-}
-
-export class BookmarkToolError extends Error {
-  readonly code: 'invalid-input' | 'conflict' | 'editing'
-
-  constructor(code: BookmarkToolError['code'], message: string) {
-    super(message)
-    this.code = code
-  }
-}
-
-const textSchema = { type: 'string', minLength: 1, maxLength: 512 }
-const nameSchema = { ...textSchema, maxLength: 128 }
-const urlSchema = { ...textSchema, maxLength: 8192 }
-const destinationProperties = { categoryName: nameSchema, groupName: nameSchema, revision: textSchema }
-
-function inputSchema<T extends Record<string, object>>(properties: T) {
-  return { type: 'object', properties, required: Object.keys(properties), additionalProperties: false }
-}
-
-const positionsSchema = {
-  type: 'array',
-  minItems: 1,
-  maxItems: 500,
-  items: inputSchema({
-    category: { type: 'integer', minimum: 0 },
-    group: { type: 'integer', minimum: 0 },
-    site: { type: 'integer', minimum: 0 },
-  }),
-}
-
-export const bookmarkToolSchemas = {
-  list: inputSchema({}),
-  search: inputSchema({ query: textSchema }),
-  add: inputSchema({ ...destinationProperties, title: textSchema, url: urlSchema }),
-  organize: inputSchema({ ...destinationProperties, positions: positionsSchema }),
-  delete: inputSchema({ revision: textSchema, positions: positionsSchema }),
-}
-
-export function readFields(input: unknown, required: string[]): Record<string, unknown> {
-  if (!input || typeof input !== 'object' || Array.isArray(input))
-    throw new BookmarkToolError('invalid-input', 'Expected an object.')
-  const fields = Object.fromEntries(Object.entries(input))
-  if (!required.every(key => Object.hasOwn(fields, key)) || Object.keys(fields).some(key => !required.includes(key)))
-    throw new BookmarkToolError('invalid-input', 'Unexpected or missing fields.')
-  return fields
-}
-
-function readText(value: unknown, schema = textSchema): string {
-  // JSON Schema maxLength counts Unicode code points.
-  if (typeof value !== 'string' || !value.trim() || [...value].length > schema.maxLength)
-    throw new BookmarkToolError('invalid-input', 'Expected non-empty text within the field length limit.')
-  return value.trim()
-}
-
-function readDestination(input: Record<string, unknown>): Destination {
+function query<F extends Fields>(name: string, description: string, shape: F, run: (catalog: Category[], input: Input<F>) => object) {
+  const input = fields(shape)
   return {
-    categoryName: readText(input.categoryName, nameSchema),
-    groupName: readText(input.groupName, nameSchema),
-    revision: readText(input.revision),
+    name,
+    description,
+    inputSchema: input.schema,
+    annotations: { readOnlyHint: true },
+    read(value: unknown) {
+      const args = input.read(value)
+      return { kind: 'query' as const, run: (catalog: Category[]) => run(catalog, args) }
+    },
   }
 }
 
-export function readSearchInput(input: unknown) {
-  return readText(readFields(input, bookmarkToolSchemas.search.required).query)
+function edit<F extends Fields>(
+  name: string,
+  description: string,
+  shape: F,
+  apply: (catalog: Category[], input: Input<F>) => void,
+  annotations: { consequentialHint?: true } = {},
+) {
+  const input = fields({ ...shape, revision })
+  return {
+    name,
+    description,
+    inputSchema: input.schema,
+    annotations,
+    read(value: unknown) {
+      const args = input.read(value)
+      return { kind: 'edit' as const, revision: args.revision, apply: (catalog: Category[]) => apply(catalog, args) }
+    },
+  }
 }
 
-export function readAddInput(input: unknown) {
-  const fields = readFields(input, bookmarkToolSchemas.add.required)
-  return { ...readDestination(fields), title: readText(fields.title), url: readText(fields.url, urlSchema) }
+function search(catalog: Category[], input: { query: string }) {
+  const term = input.query.toLowerCase()
+  const matches = []
+  for (const [ci, category] of catalog.entries()) {
+    for (const [gi, group] of category.groupList.entries()) {
+      for (const [si, site] of group.siteList.entries()) {
+        const labels = [category.name, category.enName, group.name, group.enName, site.name, site.enName, site.url, ...site.tags ?? []]
+        if (labels.some(label => label?.toLowerCase().includes(term)))
+          matches.push({ position: { category: ci, group: gi, site: si }, site })
+      }
+    }
+  }
+
+  return { matches }
 }
 
-function readIndex(value: unknown): number {
-  if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0)
-    throw new BookmarkToolError('invalid-input', 'Bookmark positions must be zero-based non-negative integers.')
-  return value
+type Named = Pick<Category, 'name' | 'enName'>
+
+function namedIndex(records: Named[], name: string) {
+  let found = -1
+  for (const [index, record] of records.entries()) {
+    if (record.name !== name && record.enName !== name)
+      continue
+
+    if (found !== -1)
+      invalid('The destination name is ambiguous. Use a unique category and group name.')
+
+    found = index
+  }
+
+  return found
 }
 
-function readPositions(value: unknown) {
-  const { minItems, maxItems, items } = positionsSchema
-  if (!Array.isArray(value) || value.length < minItems || value.length > maxItems)
-    throw new BookmarkToolError('invalid-input', `Select between ${minItems} and ${maxItems} bookmark positions.`)
-  return value.map((entry): BookmarkPosition => {
-    const position = readFields(entry, items.required)
-    return { category: readIndex(position.category), group: readIndex(position.group), site: readIndex(position.site) }
-  })
+function requireAvailable(records: Named[], name: string, current?: Named) {
+  const found = namedIndex(records, name)
+  if (found !== -1 && records[found] !== current)
+    invalid('That name is already in use at this level.')
 }
 
-export function readOrganizeInput(input: unknown) {
-  const fields = readFields(input, bookmarkToolSchemas.organize.required)
-  const positions = readPositions(fields.positions)
-  return { ...readDestination(fields), positions }
-}
-
-export function readDeleteInput(input: unknown) {
-  const fields = readFields(input, bookmarkToolSchemas.delete.required)
-  return { positions: readPositions(fields.positions), revision: readText(fields.revision) }
-}
-
-export function searchBookmarks(catalog: Category[], query: string) {
-  const search = query.toLowerCase()
-  return catalog.flatMap((category, ci) => category.groupList.flatMap((group, gi) =>
-    group.siteList.flatMap((site, si) => {
-      const values = [category.name, category.enName, group.name, group.enName, site.name, site.enName, site.url, ...site.tags ?? []]
-      return values.some(value => value?.toLowerCase().includes(search))
-        ? [{ position: { category: ci, group: gi, site: si }, site }]
-        : []
-    }),
-  ))
-}
-
-function namedIndex(records: { name: string; enName?: string }[], name: string) {
-  const matches = records.flatMap((record, index) => (record.name === name || record.enName === name) ? [index] : [])
-  if (matches.length > 1)
-    throw new BookmarkToolError('invalid-input', 'The destination name is ambiguous. Use a unique category and group name.')
-  return matches[0] ?? -1
-}
-
-function destination(catalog: Category[], input: Destination, newId: () => number) {
-  let ci = namedIndex(catalog, input.categoryName)
-  if (ci === -1) {
-    ci = catalog.length
+function ensureGroup(catalog: Category[], input: Input<typeof destination>, newId: () => number) {
+  let category = namedIndex(catalog, input.categoryName)
+  if (category === -1) {
+    category = catalog.length
     addCategory(catalog, { id: newId(), name: input.categoryName, groupList: [] })
   }
-  const groups = catalog[ci].groupList
-  let gi = namedIndex(groups, input.groupName)
-  if (gi === -1) {
-    gi = groups.length
-    addGroup(catalog, ci, { id: newId(), name: input.groupName, siteList: [] })
+
+  const groups = catalog[category].groupList
+  let group = namedIndex(groups, input.groupName)
+  if (group === -1) {
+    group = groups.length
+    addGroup(catalog, category, { id: newId(), name: input.groupName, siteList: [] })
   }
-  return { category: ci, group: gi, target: groups[gi] }
+
+  return { category, group, siteList: groups[group].siteList }
 }
 
-export function addBookmark(catalog: Category[], input: ReturnType<typeof readAddInput>): BookmarkPosition {
+function checkAddress(value: string) {
+  const url = new URL(value, 'https://c2tab.invalid/')
+  if (url.username || url.password)
+    invalid('Use a URL without credentials.')
+}
+
+function append(catalog: Category[], input: Input<typeof destination>, bookmarks: Input<typeof details>[]) {
   const newId = createSiteIdAllocator(catalog)
-  const target = destination(catalog, input, newId)
-  if (addSite(catalog, target.category, target.group, { id: newId(), name: input.title, url: input.url }))
-    throw new BookmarkToolError('invalid-input', 'Enter a valid HTTP or HTTPS bookmark URL.')
-  return { category: target.category, group: target.group, site: target.target.siteList.length - 1 }
+  const target = ensureGroup(catalog, input, newId)
+  for (const { title, url } of bookmarks) {
+    if (addSite(catalog, target.category, target.group, { id: newId(), name: title, url }))
+      invalid('Enter a valid HTTP or HTTPS bookmark URL.')
+
+    checkAddress(target.siteList[target.siteList.length - 1].url)
+  }
 }
 
-function selectBookmarks(catalog: Category[], positions: BookmarkPosition[]) {
-  const seen = new Set<Site>()
-  return positions.map((position): { source: Group; site: Site } => {
-    const source = catalog[position.category]?.groupList[position.group]
-    const site = source?.siteList[position.site]
-    if (!site || seen.has(site))
-      throw new BookmarkToolError('invalid-input', 'A source bookmark is missing or selected more than once. Read the catalog again.')
-    seen.add(site)
-    return { source, site }
+function entry<T>(records: T[], index: number): T {
+  return records[index] ?? invalid('The position does not exist. Read the catalog again.')
+}
+
+function groupAt(catalog: Category[], pos: Input<typeof group>) {
+  return entry(entry(catalog, pos.category).groupList, pos.group)
+}
+
+function takeBookmarks(catalog: Category[], selected: ReturnType<typeof positions.read>) {
+  const sites = new Set<Site>()
+  const sources = new Set<Group>()
+  for (const pos of selected) {
+    const source = groupAt(catalog, pos)
+    const site = entry(source.siteList, pos.site)
+    if (sites.has(site))
+      invalid('A bookmark was selected more than once.')
+
+    sites.add(site)
+    sources.add(source)
+  }
+
+  for (const source of sources)
+    source.siteList = source.siteList.filter(site => !sites.has(site))
+
+  return [...sites]
+}
+
+function prioritize<T>(records: T[], order: number[]) {
+  const selected = new Set(order)
+  const first = order.map(index => entry(records, index))
+  const remaining = records.filter((_, index) => !selected.has(index))
+  first.concat(remaining).forEach((record, index) => {
+    records[index] = record
   })
 }
 
-function removeSelectedBookmarks(bookmarks: ReturnType<typeof selectBookmarks>) {
-  for (const { source, site } of bookmarks)
-    source.siteList.splice(source.siteList.indexOf(site), 1)
-}
+const destructive = { consequentialHint: true } as const
 
-export function organizeBookmarks(catalog: Category[], input: ReturnType<typeof readOrganizeInput>) {
-  const bookmarks = selectBookmarks(catalog, input.positions)
-  const target = destination(catalog, input, createSiteIdAllocator(catalog))
-  removeSelectedBookmarks(bookmarks)
-  target.target.siteList.push(...bookmarks.map(bookmark => bookmark.site))
-}
+export const bookmarkTools = [
+  query('list_bookmarks', 'Read the complete catalog and revision, including default bookmarks before the first edit.', {}, catalog => ({ catalog })),
+  query('search_bookmarks', 'Find titles, URLs, tags, categories and groups. Returns zero-based positions and the current revision.', { query: text(512) }, search),
+  edit('add_bookmark', 'Append a bookmark. Create missing categories and groups. Read the latest revision first.', { ...destination, ...details }, (catalog, input) => {
+    append(catalog, input, [input])
+  }),
+  edit('add_bookmarks', 'Append bookmarks in order to one named group in a single edit. Create missing folders.', { ...destination, bookmarks: list(fields(details), batch) }, (catalog, input) => {
+    append(catalog, input, input.bookmarks)
+  }),
+  edit('organize_bookmarks', 'Move bookmarks in the supplied order to the end of a named group. Use zero-based positions in the current revision.', { ...destination, positions }, (catalog, input) => {
+    const newId = createSiteIdAllocator(catalog)
+    const sites = takeBookmarks(catalog, input.positions)
+    ensureGroup(catalog, input, newId).siteList.push(...sites)
+  }),
+  edit('update_bookmark', 'Update a bookmark at a zero-based position. Omit unchanged fields. Empty tags or favicon reset that field.', { position: bookmark, changes }, (catalog, { position, changes }) => {
+    const site = entry(groupAt(catalog, position).siteList, position.site)
+    const { title, ...patch } = changes
+    const update = title === undefined ? patch : { ...patch, name: title }
+    const error = updateSite(catalog, position.category, position.group, position.site, update)
+    if (error)
+      invalid(`The bookmark ${error} is invalid.`)
 
-export function deleteBookmarks(catalog: Category[], positions: BookmarkPosition[]) {
-  removeSelectedBookmarks(selectBookmarks(catalog, positions))
-}
+    if (patch.url !== undefined)
+      checkAddress(site.url)
+
+    if (patch.favicon)
+      checkAddress(patch.favicon)
+  }),
+  edit('delete_bookmarks', 'Delete selected bookmarks only after the user confirms their titles and URLs. Keep the folders.', { positions }, (catalog, { positions }) => {
+    takeBookmarks(catalog, positions)
+  }, destructive),
+  edit('add_category', 'Append an empty category.', { categoryName }, (catalog, { categoryName: name }) => {
+    requireAvailable(catalog, name)
+    addCategory(catalog, { name, groupList: [] })
+  }),
+  edit('rename_category', 'Rename a category at a zero-based position.', { category: index, categoryName }, (catalog, { category, categoryName: name }) => {
+    requireAvailable(catalog, name, entry(catalog, category))
+    updateCategory(catalog, category, { name })
+  }),
+  edit('delete_category', 'Delete a category and all its contents only after the user confirms the category, groups, bookmark titles and URLs.', { category: index }, (catalog, { category }) => {
+    entry(catalog, category)
+    deleteCategory(catalog, category)
+  }, destructive),
+  edit('add_group', 'Append an empty group to the selected category.', { category: index, groupName }, (catalog, { category, groupName: name }) => {
+    requireAvailable(entry(catalog, category).groupList, name)
+    addGroup(catalog, category, { name, siteList: [] })
+  }),
+  edit('rename_group', 'Rename a group at a zero-based position.', { position, groupName }, (catalog, { position, groupName: name }) => {
+    const current = groupAt(catalog, position)
+    requireAvailable(catalog[position.category].groupList, name, current)
+    updateGroup(catalog, position.category, position.group, { name })
+  }),
+  edit('move_group', 'Move a group with all its bookmarks to the end of the destination category.', { position, targetCategory: index }, (catalog, { position, targetCategory }) => {
+    const source = groupAt(catalog, position)
+    const target = entry(catalog, targetCategory).groupList
+    if (targetCategory !== position.category) {
+      requireAvailable(target, source.name)
+      if (source.enName)
+        requireAvailable(target, source.enName)
+    }
+
+    deleteGroup(catalog, position.category, position.group)
+    target.push(source)
+  }),
+  edit('delete_group', 'Delete a group and all its bookmarks only after the user confirms the group, bookmark titles and URLs.', { position }, (catalog, { position }) => {
+    groupAt(catalog, position)
+    deleteGroup(catalog, position.category, position.group)
+  }, destructive),
+  edit('reorder_categories', 'Put categories first in the supplied zero-based order. Keep remaining categories in their current order.', { order }, (catalog, { order }) => {
+    prioritize(catalog, order)
+  }),
+  edit('reorder_groups', 'Put groups first in the supplied zero-based order. Keep remaining groups in their current order.', { category: index, order }, (catalog, { category, order }) => {
+    const parent = entry(catalog, category)
+    prioritize(parent.groupList, order)
+  }),
+  edit('reorder_bookmarks', 'Put bookmarks first in the supplied zero-based order. Keep remaining bookmarks in their current order.', { position, order }, (catalog, { position, order }) => {
+    const parent = groupAt(catalog, position)
+    prioritize(parent.siteList, order)
+  }),
+]

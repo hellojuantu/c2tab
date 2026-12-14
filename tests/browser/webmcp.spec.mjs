@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { failNextStorageWrite, readBrowserState, writeBrowserState } from './support/browser-state.mjs'
+import { failNextStorageWrite, holdWrite, readBrowserState, watchWrites, writeBrowserState } from './support/browser-state.mjs'
 
 test.use({
   launchOptions: async ({ browserName, launchOptions }, use) => {
@@ -24,7 +24,9 @@ const initial = [{
 
 async function ready(page) {
   await expect.poll(() => page.evaluate(async () => (await document.modelContext?.getTools())?.map(tool => tool.name).sort())).toEqual([
-    'add_bookmark', 'delete_bookmarks', 'list_bookmarks', 'organize_bookmarks', 'search_bookmarks',
+    'add_bookmark', 'add_bookmarks', 'add_category', 'add_group', 'delete_bookmarks', 'delete_category', 'delete_group',
+    'list_bookmarks', 'move_group', 'organize_bookmarks', 'rename_category', 'rename_group', 'reorder_bookmarks',
+    'reorder_categories', 'reorder_groups', 'search_bookmarks', 'update_bookmark',
   ])
 }
 
@@ -208,6 +210,192 @@ test.describe('native WebMCP', () => {
     expect(await call(page, 'search_bookmarks', { query: 'Work' })).toMatchObject(failed)
     expect(await call(page, 'add_bookmark', addition(revision))).toMatchObject(failed)
     expect((await readBrowserState(page)).catalog).toBe('null')
+  })
+
+  test('a custom homepage can create, rename, and prioritize its categories, groups, and bookmarks', async ({ page }) => {
+    await seed(page)
+    let current = await call(page, 'list_bookmarks')
+    async function write(name, input) {
+      current = await call(page, name, { ...input, revision: current.revision })
+      expect(current.ok, JSON.stringify(current.error)).toBe(true)
+    }
+
+    await write('add_category', { categoryName: 'Reading' })
+    await write('rename_category', { category: 1, categoryName: 'Favorites' })
+    await write('reorder_categories', { order: [1] })
+    expect(current.catalog.map(category => category.name)).toEqual(['Favorites', 'Work'])
+
+    await write('add_group', { category: 0, groupName: 'Later' })
+    await write('add_group', { category: 0, groupName: 'Today' })
+    await write('rename_group', { position: { category: 0, group: 1 }, groupName: 'Now' })
+    await write('reorder_groups', { category: 0, order: [1] })
+    expect(current.catalog[0].groupList.map(group => group.name)).toEqual(['Now', 'Later'])
+
+    const batch = {
+      categoryName: 'Favorites',
+      groupName: 'Later',
+      bookmarks: [{ title: 'One', url: 'one.example' }, { title: 'Two', url: 'two.example' }],
+    }
+    const failedBatch = await call(page, 'add_bookmarks', {
+      ...batch, revision: current.revision, bookmarks: [batch.bookmarks[0], { title: 'Invalid', url: 'javascript:alert(1)' }],
+    })
+    expect(failedBatch.error.code).toBe('invalid-input')
+    expect((await call(page, 'list_bookmarks')).catalog).toEqual(current.catalog)
+    await write('add_bookmarks', batch)
+    await write('move_group', { position: { category: 0, group: 1 }, targetCategory: 1 })
+    expect(current.catalog[0].groupList.map(group => group.name)).toEqual(['Now'])
+    expect(current.catalog[1].groupList[1].siteList.map(site => site.name)).toEqual(['One', 'Two'])
+
+    await write('update_bookmark', {
+      position: { category: 1, group: 0, site: 1 },
+      changes: { title: 'Favorite', url: 'favorite.example/docs', tags: ['docs'], favicon: 'https://favorite.example/icon.svg' },
+    })
+    await write('reorder_bookmarks', { position: { category: 1, group: 0 }, order: [1] })
+    expect(current.catalog[1].groupList[0].siteList).toEqual([
+      { id: 3, name: 'Favorite', url: 'https://favorite.example/docs', tags: ['docs'], favicon: 'https://favorite.example/icon.svg' },
+      initial[0].groupList[0].siteList[0],
+    ])
+
+    const invalid = await call(page, 'reorder_bookmarks', {
+      revision: current.revision, position: { category: 1, group: 0 }, order: [1, 1],
+    })
+    expect(invalid.error.code).toBe('invalid-input')
+    await page.reload()
+    await ready(page)
+    await expect(page.getByRole('button', { name: 'Favorites', exact: true })).toHaveAttribute('aria-pressed', 'true')
+    await page.getByRole('button', { name: 'Work', exact: true }).click()
+    await expect(page.getByRole('link', { name: 'Favorite', exact: true })).toHaveAttribute('href', 'https://favorite.example/docs')
+    expect((await call(page, 'list_bookmarks')).catalog).toEqual(current.catalog)
+  })
+
+  test('explicit renames can set the primary name to its existing English label', async ({ page }) => {
+    const catalog = [{
+      id: 1,
+      name: '工作',
+      enName: 'Work',
+      groupList: [{
+        id: 2,
+        name: '收件箱',
+        enName: 'Inbox',
+        siteList: [{ id: 3, name: '示例', enName: 'Example', url: 'https://example.org/' }],
+      }],
+    }]
+    await seed(page, catalog)
+    const before = await call(page, 'list_bookmarks')
+    const category = await call(page, 'rename_category', { revision: before.revision, category: 0, categoryName: 'Work' })
+    const group = await call(page, 'rename_group', { revision: category.revision, position: { category: 0, group: 0 }, groupName: 'Inbox' })
+    const bookmark = await call(page, 'update_bookmark', {
+      revision: group.revision, position: { category: 0, group: 0, site: 0 }, changes: { title: 'Example' },
+    })
+    expect([category.ok, group.ok, bookmark.ok]).toEqual([true, true, true])
+    expect((await call(page, 'list_bookmarks')).catalog).toEqual([{
+      id: 1,
+      name: 'Work',
+      groupList: [{
+        id: 2,
+        name: 'Inbox',
+        siteList: [{ id: 3, name: 'Example', url: 'https://example.org/' }],
+      }],
+    }])
+  })
+
+  test('deleting a bookmark, a group, and a category removes only the selected contents', async ({ page }) => {
+    const catalog = [
+      { ...initial[0], groupList: [...initial[0].groupList, { id: 2, name: 'Keep', siteList: [{ id: 3, name: 'Kept bookmark', url: 'https://kept.example/' }] }] },
+      { id: 1, name: 'Discard', groupList: [{ id: 2, name: 'Also discard', siteList: [{ id: 3, name: 'Discarded bookmark', url: 'https://discarded.example/' }] }] },
+    ]
+    await seed(page, catalog)
+    const before = await call(page, 'list_bookmarks')
+    const bookmark = await call(page, 'delete_bookmarks', {
+      revision: before.revision, positions: [{ category: 0, group: 0, site: 0 }],
+    })
+    expect(bookmark.ok).toBe(true)
+    expect(bookmark.catalog[0].groupList[0].siteList).toEqual([initial[0].groupList[0].siteList[1]])
+
+    const position = { category: 0, group: 0 }
+    expect((await call(page, 'delete_group', { revision: before.revision, position })).error.code).toBe('conflict')
+    expect((await call(page, 'delete_group', { revision: bookmark.revision, position: { ...position, group: 9 } })).error.code).toBe('invalid-input')
+    const group = await call(page, 'delete_group', { revision: bookmark.revision, position })
+    expect(group.ok).toBe(true)
+    expect(group.catalog[0].groupList).toEqual([catalog[0].groupList[1]])
+
+    const category = await call(page, 'delete_category', { revision: group.revision, category: 1 })
+    expect(category.ok).toBe(true)
+    await page.reload()
+    await ready(page)
+    expect((await call(page, 'list_bookmarks')).catalog).toEqual([{ ...catalog[0], groupList: [catalog[0].groupList[1]] }])
+    await expect(page.getByRole('link', { name: 'Kept bookmark', exact: true })).toBeVisible()
+  })
+
+  test('cancelling a queued deletion keeps the group and its revision', async ({ page, context }) => {
+    await seed(page)
+    const before = await call(page, 'list_bookmarks')
+    const holder = await context.newPage()
+    await holder.goto('/')
+    const writes = await watchWrites(page)
+    const position = { category: 0, group: 0 }
+    await page.evaluate(async (input) => {
+      const model = document.modelContext
+      const tool = (await model.getTools()).find(tool => tool.name === 'delete_group')
+      const controller = new AbortController()
+      const reached = Promise.withResolvers()
+      const release = Promise.withResolvers()
+      const digest = crypto.subtle.digest
+      crypto.subtle.digest = async function (...args) {
+        crypto.subtle.digest = digest
+        reached.resolve()
+        await release.promise
+        return digest.apply(this, args)
+      }
+      window.allowDeletionToEnterStorage = release.resolve
+      window.cancelDeletion = () => controller.abort()
+      window.deletionResult = model.executeTool(tool, input, { signal: controller.signal }).then(
+        () => 'completed', error => error.name,
+      )
+      await reached.promise
+    }, { position, revision: before.revision })
+    const release = await holdWrite(holder)
+    try {
+      await page.evaluate(() => window.allowDeletionToEnterStorage())
+      await expect.poll(writes).toBe(1)
+      const outcome = await page.evaluate(() => {
+        window.cancelDeletion()
+        return window.deletionResult
+      })
+      expect(outcome).toBe('AbortError')
+    }
+    finally {
+      await release()
+    }
+    expect(JSON.parse((await readBrowserState(page)).catalog)).toEqual(initial)
+    expect(await call(page, 'list_bookmarks')).toEqual(before)
+    expect((await call(page, 'delete_group', { position, revision: before.revision })).ok).toBe(true)
+  })
+
+  test('writes return the committed revision when sync repairs duplicate bookmark IDs', async ({ page }) => {
+    await seed(page)
+    await writeBrowserState(page, { driveStatus: 'enabled', driveClient: 'test', driveRevision: null, drivePending: null })
+    const before = await call(page, 'list_bookmarks')
+    const added = await call(page, 'add_bookmark', addition(before.revision))
+    expect(added.ok).toBe(true)
+    const ids = added.catalog[0].groupList[0].siteList.map(site => site.id)
+    expect(new Set(ids).size).toBe(ids.length)
+    expect(await call(page, 'list_bookmarks')).toEqual(added)
+    expect((await call(page, 'add_category', { revision: added.revision, categoryName: 'Next' })).ok).toBe(true)
+  })
+
+  test('invalid nested fields and ambiguous moves cannot change the saved catalog', async ({ page }) => {
+    await seed(page, [...initial, { id: 4, name: 'Other', groupList: [{ id: 5, name: 'Other group', enName: 'Inbox', siteList: [] }] }])
+    const before = await call(page, 'list_bookmarks')
+    const position = { category: 0, group: 0 }
+    const bookmark = { ...position, site: 0 }
+    for (const changes of [{}, { id: 9 }, { tags: [' '] }, { title: 'A', favicon: 'javascript:void(0)' }, { url: 'https://user@example.org/' }]) {
+      const result = await call(page, 'update_bookmark', { revision: before.revision, position: bookmark, changes })
+      expect(result.error.code).toBe('invalid-input')
+    }
+    const moved = await call(page, 'move_group', { revision: before.revision, position, targetCategory: 1 })
+    expect(moved.error.code).toBe('invalid-input')
+    expect(await call(page, 'list_bookmarks')).toEqual(before)
   })
 
   test('stale and concurrent revisions cannot overwrite another writer', async ({ page, context }) => {

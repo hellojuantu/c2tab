@@ -30,6 +30,29 @@ test('confirming a bookmark edit saves it once and keeps the editor open', async
   await expect(page.getByRole('button', { name: 'Saved X', exact: true })).toBeVisible()
 })
 
+test('editing a URL preserves both names and explicitly changing the displayed name retires the old translation', async ({ page }) => {
+  await page.goto('/')
+  const bookmark = { id: 3, name: '示例', enName: 'Example', url: 'https://example.org/' }
+  await writeBrowserState(page, {
+    catalog: JSON.stringify([{ id: 1, name: 'Work', groupList: [{ id: 2, name: 'Inbox', siteList: [bookmark] }] }]),
+    settings: JSON.stringify({ locale: 'en' }),
+  })
+  await page.goto(editorPath)
+  await page.getByRole('button', { name: 'Example', exact: true }).click()
+  const dialog = page.getByRole('dialog', { name: 'Edit bookmark' })
+  await expect(dialog.getByPlaceholder('Name', { exact: true })).toHaveValue('Example')
+  const url = 'https://example.org/updated'
+  await dialog.getByPlaceholder('URL', { exact: true }).fill(url)
+  await dialog.getByRole('button', { name: 'Apply' }).click()
+  const savedBookmark = async () => JSON.parse((await readBrowserState(page)).catalog)[0].groupList[0].siteList[0]
+  await expect.poll(savedBookmark).toMatchObject({ ...bookmark, url })
+
+  await rename(page, 'Example', bookmark.name)
+  await expect.poll(async () => (await savedBookmark()).enName).toBeUndefined()
+  await page.reload()
+  await expect(page.getByRole('button', { name: bookmark.name, exact: true })).toBeVisible()
+})
+
 for (const existing of [false, true]) {
   test(`an editor opened during a queued quick save preserves the ${existing ? 'personal' : 'default'} draft and the new bookmark`, async ({ page }) => {
     if (existing) {

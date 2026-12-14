@@ -91,7 +91,7 @@ export const useSavedStateStore = defineStore('saved-state', () => {
     return committed
   }
 
-  async function write<T>(change: (current: BrowserState) => StateChange<T>): Promise<T> {
+  async function write<T>(change: (current: BrowserState) => StateChange<T>, signal?: AbortSignal): Promise<T> {
     pendingWrites++
     try {
       const committed = await changeBrowserState((current) => {
@@ -106,7 +106,7 @@ export const useSavedStateStore = defineStore('saved-state', () => {
             next.catalog = JSON.stringify(prepared)
         }
         return mutation
-      })
+      }, signal)
       if (committed.next)
         record.value = committed.next
       return committed.result
@@ -116,13 +116,20 @@ export const useSavedStateStore = defineStore('saved-state', () => {
     }
   }
 
-  function saveCustomCatalog(catalog: Category[], expectedRevision = revision.value) {
-    return write((current) => {
+  async function saveCustomCatalog(catalog: Category[], expectedRevision = revision.value, signal?: AbortSignal) {
+    const saved = await write((current) => {
       if (current.catalog !== expectedRevision)
-        return { result: false }
+        return { result: undefined }
       const { settings } = localBackupSnapshot(current, 'manual')
-      return { result: true, next: { ...current, ...snapshotFields(catalog, settings) } }
-    })
+      const next = { ...current, ...snapshotFields(catalog, settings) }
+      return { result: next, next }
+    }, signal)
+    if (!saved?.catalog)
+      return
+    const committed = decodeCatalog(saved.catalog)
+    if (!committed)
+      throw new Error('Invalid saved bookmark catalog')
+    return { rawRevision: saved.catalog, catalog: committed }
   }
 
   function addQuickBookmark(site: Pick<Site, 'name' | 'url'>) {

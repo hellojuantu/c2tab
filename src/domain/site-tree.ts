@@ -110,14 +110,9 @@ export function addGroup(categories: Category[], cateIndex: number, group: NewRe
 }
 
 function updateLabel<T extends { name: string; enName?: string }>(record: T, patch: Partial<T>) {
-  const next = { ...patch }
-  if (next.name !== undefined && next.name !== record.name) {
-    if (next.name === record.enName)
-      delete next.name
-    else
-      delete record.enName
-  }
-  Object.assign(record, next)
+  if (patch.name !== undefined)
+    delete record.enName
+  Object.assign(record, patch)
 }
 
 export function updateGroup(categories: Category[], cateIndex: number, groupIndex: number, group: Partial<Group>) {
