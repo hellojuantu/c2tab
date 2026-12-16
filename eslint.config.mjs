@@ -51,7 +51,7 @@ function restrictStorage(...restrictions) {
 }
 
 const app = ['src/**/*.{js,mjs,ts,vue}']
-const browserTests = ['tests/{browser,fixtures}/**/*.mjs', '.cursor/skills/verify-c2tab/**/*.mjs']
+const browserTests = ['tests/{browser,fixtures}/**/*.mjs', '.agents/skills/verify-c2tab/**/*.mjs']
 const unused = {args: 'all', argsIgnorePattern: '^_', caughtErrors: 'none', ignoreRestSiblings: true}
 
 export default [
@@ -191,6 +191,6 @@ export default [
     },
     {files: ['public/**/*.js'], languageOptions: {globals: globals.browser}},
     {files: ['**/*.mjs', '*.ts'], languageOptions: {globals: globals.node}},
-    {files: ['tests/**/*.mjs', 'scripts/**/*.mjs', '.cursor/**/*.mjs'], languageOptions: {globals: globals.browser}},
+    {files: ['tests/**/*.mjs', 'scripts/**/*.mjs', '.agents/**/*.mjs'], languageOptions: {globals: globals.browser}},
     {files: ['**/*.cjs'], languageOptions: {sourceType: 'commonjs', globals: globals.node}},
 ]

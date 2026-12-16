@@ -10,7 +10,7 @@ Use the cloud icon on Home or **Connect** in **Settings** under **Sync and backu
 
 ## Driving it with Playwright
 
-Run `.cursor/skills/verify-c2tab/check.mjs run drive`.
+Run `.agents/skills/verify-c2tab/check.mjs run drive`.
 
 Connect a fresh test profile, edit a bookmark and inspect the simulated app-data file. Open another profile and check the same link. Pause from the cloud menu and reload. Resume and confirm pending changes upload once. Cancel disconnect, then confirm it.
 

@@ -14,7 +14,7 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npx playwright install --with-deps --only-shell chromium webkit
-      - run: .cursor/skills/verify-c2tab/check.mjs proof
+      - run: .agents/skills/verify-c2tab/check.mjs proof
       - run: npm run check:browser
       - run: npm run check:browser -- --browser=webkit
       - uses: actions/upload-artifact@v7

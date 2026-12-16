@@ -10,7 +10,7 @@ Choose **Settings** on Home or enter `/settings` in the launcher. Open **Prefere
 
 ## Driving it with Playwright
 
-Run `.cursor/skills/verify-c2tab/check.mjs run preferences`.
+Run `.agents/skills/verify-c2tab/check.mjs run preferences`.
 
 Change **Theme palette**, reload and check the selection. Choose **Export JSON** and inspect version 2 and the saved settings. Try **Import JSON** with a synthetic file, cancel once and confirm once. Verify restored links and preferences after reload. Exercise both choices in **Restore defaults**.
 

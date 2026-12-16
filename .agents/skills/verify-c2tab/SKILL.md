@@ -13,7 +13,7 @@ From the repository root on Node.js 22.18 or newer 22.x, install once and rebuil
 npm ci
 npx playwright install --only-shell chromium webkit
 npm run build
-check=.cursor/skills/verify-c2tab/check.mjs
+check=.agents/skills/verify-c2tab/check.mjs
 "$check" doctor
 ```
 
