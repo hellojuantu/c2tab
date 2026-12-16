@@ -10,7 +10,7 @@ Open `/`. Use **Destination** beside **Ask ChatGPT**. Type `@` to list bookmarks
 
 ## Driving it with Playwright
 
-Run `.cursor/skills/verify-c2tab/check.mjs run launcher`.
+Run `.agents/skills/verify-c2tab/check.mjs run launcher`.
 
 Select Google and type a query. Check the plain-text suggestions. Search for `@GitHub` and press Enter. Verify the selected URL opens in the same tab. Check the banner again after local midnight.
 

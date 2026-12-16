@@ -10,7 +10,7 @@ Type `/add https://example.org/notes` on Home and press Enter. For existing link
 
 ## Driving it with Playwright
 
-Run `.cursor/skills/verify-c2tab/check.mjs run bookmarks`.
+Run `.agents/skills/verify-c2tab/check.mjs run bookmarks`.
 
 Cancel the first add. Repeat it, fill **Name**, choose **Save**, reload and select **Quick saves**. Check the link address. Edit its title and select **Apply**. Import synthetic HTML at `/setting/bookmarks/import`. Confirm storage changes only after **Apply changes**.
 

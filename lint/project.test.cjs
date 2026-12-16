@@ -41,7 +41,7 @@ test('only short coordinate pairs share one declaration', async () => {
 })
 
 test('the same hygiene checks cover source, tests and hidden verification scripts', async () => {
-    for (const path of ['src/utils/bundled-favicons.js', 'tests/browser/webmcp.spec.mjs', '.cursor/skills/verify-c2tab/check.mjs']) {
+    for (const path of ['src/utils/bundled-favicons.js', 'tests/browser/webmcp.spec.mjs', '.agents/skills/verify-c2tab/check.mjs']) {
         const found = await rules("var run = (value, unused) => { if (value) return true }\ntry { run() } catch (error) { throw new Error('failed') }", path)
         for (const rule of ['no-var', 'curly', 'no-unused-vars', 'preserve-caught-error']) {
             assert.ok(found.has(rule), path + ' ' + rule)

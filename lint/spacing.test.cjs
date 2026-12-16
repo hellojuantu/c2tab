@@ -77,7 +77,7 @@ test('only simple single-line choices are allowed in source, tests and verificat
         'functions/api/drive/[action].js',
         'tests/browser/webmcp.spec.mjs',
         'tests/support/http-server.mjs',
-        '.cursor/skills/verify-c2tab/check.mjs',
+        '.agents/skills/verify-c2tab/check.mjs',
     ]
 
     for (const filePath of filePaths) {
