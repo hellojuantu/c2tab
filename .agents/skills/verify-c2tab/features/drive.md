@@ -12,7 +12,7 @@ Use the cloud icon on Home or **Connect** in **Settings** under **Sync and backu
 
 Run `.agents/skills/verify-c2tab/check.mjs run drive`.
 
-Connect a fresh test profile, edit a bookmark and inspect the simulated app-data file. Open another profile and check the same link. Pause from the cloud menu and reload. Resume and confirm pending changes upload once. Cancel disconnect, then confirm it.
+Connect a fresh test profile, edit a bookmark and inspect the simulated app-data file. Open another profile and check the same link. Pause from the cloud menu and reload. Add a bookmark while paused and confirm the simulated file stays unchanged. Resume and confirm the bookmark uploads once. Cancel disconnect, then confirm it.
 
 Suites — `google-drive.spec.mjs`, `backup-layout.spec.mjs`.
 

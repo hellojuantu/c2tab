@@ -6,7 +6,7 @@ Change appearance, export or restore JSON, recover from a storage failure and fo
 
 ## How to get to it (user POV)
 
-Choose **Settings** on Home or enter `/settings` in the launcher. Open **Preferences** at `/setting`. Follow the footer links to the legal pages.
+Choose **Settings** on Home or enter `/settings` in the launcher. Open **Preferences** at `/setting`. Choose **About** at `/setting/about` for **Privacy policy** and **Terms of service**. Switch each page to Simplified Chinese and back to English.
 
 ## Driving it with Playwright
 
